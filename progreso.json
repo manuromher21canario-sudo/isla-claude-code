@@ -1,25 +1,25 @@
 {
- "version": 5,
- "ahora": "El revisor lo prueba a fondo y yo arreglo lo que encuentre",
+ "version": 6,
+ "ahora": "El revisor prueba el mundo abierto y yo arreglo lo que encuentre",
  "fases": [
   {
-   "n": "El agujero negro y lo que se traga",
+   "n": "Mundo abierto: la isla en 3D y el vuelo",
    "e": "hecho"
   },
   {
-   "n": "8 máquinas y 33 estrellas de mejora",
+   "n": "Mapa, pueblos y 50 plumas escondidas",
    "e": "hecho"
   },
   {
-   "n": "9 etapas: de mota a universo",
+   "n": "Cinco misiones, en el orden que quieras",
    "e": "hecho"
   },
   {
-   "n": "Big Bang y mejoras eternas",
+   "n": "Guayota sale del volcán",
    "e": "hecho"
   },
   {
-   "n": "Jugar con mando",
+   "n": "Jugar con mando, con vibración",
    "e": "hecho"
   },
   {
@@ -27,19 +27,15 @@
    "e": "ahora"
   },
   {
-   "n": "Logros y retos",
-   "e": "luego"
-  },
-  {
    "n": "Lo que tú pidas después de probarlo",
    "e": "luego"
   }
  ],
- "revisor": "Acaba de empezar con el juego nuevo",
+ "revisor": "Empieza ahora con el mundo abierto",
  "diario": [
-  "Ya se puede jugar entero con mando, y vibra",
-  "Juego nuevo: incremental de agujeros negros",
-  "Un robot se lo ha pasado en 45-60 minutos",
-  "Descartado el mundo abierto con el pájaro"
+  "Vuelve Pío, y ahora con mando",
+  "Incremental de agujeros negros: guardado como juego aparte",
+  "Arcade: 9 fallos del revisor arreglados",
+  "Un robot se ha pasado la isla entera"
  ]
 }

@@ -1,92 +1,122 @@
-// NÚCLEO: los números del juego. No dibuja nada, así se puede probar sin navegador.
+// NÚCLEO: las reglas del juego. No dibuja nada, así se puede probar sin navegador.
 (function(raiz){
-const MAQ=[
- {id:"dron",n:"Dron recolector",d:"Barre el polvo cercano",c:15,p:.4},
- {id:"red",n:"Red de polvo",d:"Pesca nubes enteras",c:160,p:3},
- {id:"remol",n:"Remolcador",d:"Arrastra asteroides",c:2200,p:22},
- {id:"ancla",n:"Ancla lunar",d:"Saca lunas de su órbita",c:3.2e4,p:150},
- {id:"boca",n:"Devoraplanetas",d:"Un planeta por bocado",c:4.8e5,p:1050},
- {id:"sifon",n:"Sifón estelar",d:"Bebe estrellas con pajita",c:7.5e6,p:7800},
- {id:"telar",n:"Telar de galaxias",d:"Enrolla galaxias enteras",c:1.3e8,p:6.2e4},
- {id:"motor",n:"Motor del vacío",d:"Se come el espacio mismo",c:2.4e9,p:5.4e5}];
-const ETAPAS=[{n:"Mota oscura",m:0},{n:"Tragapolvo",m:600},{n:"Rompelunas",m:2.5e4},{n:"Devoramundos",m:9e5},{n:"Apagaestrellas",m:4e7},{n:"Rey de la galaxia",m:2e9},{n:"Fin de los cúmulos",m:1.2e11},{n:"El último agujero",m:3e13},{n:"Todo el universo",m:1e18}];
-// La constelación: cada estrella es una mejora. x,y = sitio en el dibujo; de = estrella anterior
-const N=(id,n,d,c,x,y,de,e)=>({id,n,d,c,x,y,de,e});
-const ARBOL=[
- N("ini","Horizonte","Todo lo que atrapas a mano vale el doble",40,0,0,null,{mano:2}),
- // arriba: la mano
- N("m1","Campo ancho","Tu campo de atracción es un 35 % más grande",150,0,-1,"ini",{radio:1.35}),
- N("m2","Agarre fuerte","Lo atrapado a mano vale el triple",1800,-.8,-2,"m1",{mano:3}),
- N("m3","Cosecha doble","Aparece un 60 % más de materia",6500,.8,-2,"m1",{lluvia:1.6}),
- N("m4","Campo enorme","Tu campo es un 40 % más grande",1.1e5,-1.6,-3,"m2",{radio:1.4}),
- N("m5","Mano de dios","Lo atrapado a mano vale el cuádruple",3e6,-.8,-3.8,"m4",{mano:4}),
- N("m6","Diluvio","Aparece el doble de materia",9e6,1.6,-3,"m3",{lluvia:1.8}),
- N("m7","Marea eterna","Lo atrapado a mano vale 5 veces más",4e9,.8,-3.8,"m6",{mano:5}),
- // derecha: las máquinas
- N("p1","Motores limpios","Todas las máquinas producen el doble",400,1,0,"ini",{prod:2}),
- N("p2","Enjambre","Los drones producen 6 veces más",3000,2,-.8,"p1",{maq:[0,6]}),
- N("p3","Malla fina","Las redes producen 5 veces más",1.5e4,2,.8,"p1",{maq:[1,5]}),
- N("p4","Tándem","Los remolcadores producen 5 veces más",1.6e5,3,-1.4,"p2",{maq:[2,5]}),
- N("p5","Fusión fría","Todas las máquinas producen el doble",8e5,3,0,"p2",{prod:2}),
- N("p6","Cadena de lunas","Las anclas producen 5 veces más",2.6e6,3,1.4,"p3",{maq:[3,5]}),
- N("p7","Hambre","Los devoraplanetas producen 5 veces más",4.5e7,4,-1,"p5",{maq:[4,5]}),
- N("p8","Supernovas","Los sifones producen 5 veces más",9e8,4,1,"p6",{maq:[5,5]}),
- N("p9","Materia oscura","Todas las máquinas producen el triple",2e10,5,0,"p7",{prod:3}),
- N("p10","Hilo infinito","Los telares producen 5 veces más",1.2e11,5,1.4,"p8",{maq:[6,5]}),
- N("p11","Vacío perfecto","Los motores producen 5 veces más",2.5e12,6,.7,"p9",{maq:[7,5]}),
- // izquierda: la suerte
- N("s1","Ojo atento","10 % de atrapar algo raro que vale 10 veces más",700,-1,0,"ini",{crit:.1}),
- N("s2","Cometas","Pasan cometas dorados: atrápalos",5000,-2,-.8,"s1",{cometa:1}),
- N("s3","Buena estrella","Otro 10 % de atrapar cosas raras",6e4,-2,.8,"s1",{crit:.1}),
- N("s4","Cola larga","Los cometas pasan el doble de a menudo",4e5,-3,-1.4,"s2",{cometa:2}),
- N("s5","Raro de verdad","Lo raro vale 25 veces más, y no 10",7e6,-3,.6,"s3",{critX:2.5}),
- N("s6","Oro puro","Los cometas valen el triple",1.5e8,-4,-.7,"s4",{oro:3}),
- N("s7","Imposible","Otro 15 % de atrapar cosas raras",5e9,-4,1.1,"s5",{crit:.15}),
- // abajo: el tiempo
- N("t1","Onda gravitatoria","Barra espaciadora: te tragas todo lo que se ve",900,0,1,"ini",{onda:1}),
- N("t2","Reloj blando","La onda se carga el doble de rápido",2.2e4,-.8,2,"t1",{ondaV:2}),
- N("t3","Piloto automático","Tu campo caza solo cuando no mueves el ratón",9e4,.8,2,"t1",{auto:1}),
- N("t4","Sueño profundo","Con el juego cerrado produces al 100 %, no al 40 %",1.2e6,1.6,3,"t3",{fuera:1}),
- N("t5","Tsunami","Lo que traga la onda vale 4 veces más",2e7,-1.6,3,"t2",{ondaX:4}),
- N("t6","Dilatación","Todo produce el doble",6e8,-.8,3.8,"t5",{prod:2,mano:2}),
- N("t7","Bucle","La onda se lanza sola",3e10,.8,3.8,"t4",{ondaA:1})];
-// Mejoras eternas: se pagan con singularidades y no se pierden con el Big Bang
-const ETERNAS=[
- {id:"e1",n:"Memoria",d:"Empiezas cada universo con 10 drones y 5 redes",c:1},
- {id:"e2",n:"Densidad",d:"Todo vale el triple para siempre",c:3},
- {id:"e3",n:"Astrónomo",d:"Las estrellas del árbol cuestan la mitad",c:6},
- {id:"e4",n:"Ganga cósmica",d:"Las máquinas suben de precio más despacio",c:12},
- {id:"e5",n:"Horizonte eterno",d:"Conservas la fila del centro del árbol",c:25},
- {id:"e6",n:"Dios del vacío",d:"Todo vale 10 veces más para siempre",c:60}];
-const porId=Object.fromEntries(ARBOL.map(a=>[a.id,a])),INI=["ini","m1","p1","s1","t1"];
-const num=v=>Number.isFinite(v)&&v>=0?v:0;
-function nuevo(g){g=g||{};const G={m:num(g.m),tot:num(g.tot),max:num(g.max),maq:MAQ.map((_,i)=>Math.floor(num(g.maq?.[i]))),arb:new Set((Array.isArray(g.arb)?g.arb:[]).filter(i=>porId[i])),et:new Set((Array.isArray(g.et)?g.et:[]).filter(i=>ETERNAS.some(e=>e.id===i))),sing:Math.floor(num(g.sing)),singT:Math.floor(num(g.singT)),bangs:Math.floor(num(g.bangs)),t:num(g.t),fin:!!g.fin,onda:num(g.onda)};calc(G);return G}
-const guarda=G=>({m:G.m,tot:G.tot,max:G.max,maq:G.maq,arb:[...G.arb],et:[...G.et],sing:G.sing,singT:G.singT,bangs:G.bangs,t:G.t,fin:G.fin,onda:G.onda});
-function calc(G){const f=G.f={mano:1,radio:1,lluvia:1,prod:1,crit:0,critX:1,cometa:0,oro:1,onda:0,ondaV:1,ondaX:1,ondaA:0,auto:0,fuera:0,maq:MAQ.map(()=>1)};
- for(const id of G.arb){const e=porId[id].e;for(const k in e){if(k==="maq")f.maq[e.maq[0]]*=e.maq[1];else if(k==="crit")f.crit+=e.crit;else if(["onda","ondaA","auto","fuera"].includes(k))f[k]=1;else if(k==="cometa")f.cometa=Math.max(f.cometa,e.cometa);else f[k]*=e[k]}}
- // cada 25 máquinas iguales, esa máquina dobla
- G.glob=(1+G.singT*.25)*(G.et.has("e2")?3:1)*(G.et.has("e6")?10:1);
- G.pm=MAQ.map((q,i)=>q.p*G.maq[i]*f.maq[i]*2**Math.floor(G.maq[i]/25)*f.prod*G.glob);G.ps=G.pm.reduce((a,b)=>a+b,0);
- G.mano=(1*G.glob+G.ps*.07)*f.mano**.8;return G}
-const crece=G=>G.et.has("e4")?1.13:1.15;
-function precio(G,i,n=1){const r=crece(G);return MAQ[i].c*r**G.maq[i]*(r**n-1)/(r-1)}
-function maximo(G,i){const r=crece(G);return Math.max(0,Math.floor(Math.log(G.m*(r-1)/(MAQ[i].c*r**G.maq[i])+1)/Math.log(r)+1e-9))}
-function compra(G,i,n=1){const c=precio(G,i,n);if(!(n>0)||c>G.m)return false;G.m-=c;G.maq[i]+=n;calc(G);return true}
-const costeA=(G,a)=>a.c*(G.et.has("e3")?.5:1),abierta=(G,a)=>!a.de||G.arb.has(a.de);
-function aprende(G,id){const a=porId[id];if(!a||G.arb.has(id)||!abierta(G,a)||G.m<costeA(G,a))return false;G.m-=costeA(G,a);G.arb.add(id);calc(G);return true}
-function suma(G,v){G.m+=v;G.tot+=v;G.max=Math.max(G.max,G.tot)}
-// v = tamaño del objeto (1 polvo … 6 grande). Devuelve lo ganado y si fue raro
-function atrapa(G,v=1,azar=Math.random(),x=1){const raro=azar<G.f.crit,g=G.mano*v*x*(raro?10*G.f.critX:1);suma(G,g);return{g,raro}}
-function cometa(G){const g=Math.max(G.mano*60,G.ps*45)*G.f.oro;suma(G,g);return g}
-function paso(G,dt){G.t+=dt;suma(G,G.ps*dt);if(G.f.onda)G.onda=Math.min(1,G.onda+dt/30*G.f.ondaV)}
-const etapa=G=>{let i=0;while(i<ETAPAS.length-1&&G.tot>=ETAPAS[i+1].m)i++;return i};
-const singGana=G=>Math.max(0,Math.floor(Math.sqrt(G.tot/4e9)*(G.tot>=4e9?1:0)));
-const topeS=v=>v>60?Math.floor(60*(v/60)**.45):v; // que un universo enorme no regale miles
-const gana=G=>topeS(singGana(G));
-function bigbang(G){const s=gana(G);if(s<1)return 0;G.sing+=s;G.singT+=s;G.bangs++;G.m=0;G.tot=0;G.onda=0;G.maq=MAQ.map(()=>0);G.arb=new Set(G.et.has("e5")?INI:[]);if(G.et.has("e1")){G.maq[0]=10;G.maq[1]=5}calc(G);return s}
-function eterna(G,id){const e=ETERNAS.find(e=>e.id===id);if(!e||G.et.has(id)||G.sing<e.c)return false;G.sing-=e.c;G.et.add(id);calc(G);return true}
-function fuera(G,seg){const s=Math.min(num(seg),8*3600);if(s<60)return 0;const g=G.ps*s*(G.f.fuera?1:.4);suma(G,g);return g}
-const SUF=["","K","M","B","T","Qa","Qi","Sx","Sp","Oc","No"];
-function fmt(v){if(!(v>=0))return"0";if(v<1000)return v<10&&v%1>.04?v.toFixed(1).replace(".",","):String(Math.floor(v+1e-6));let i=Math.floor(Math.log10(v)/3+1e-9),q=v/1000**i;if(q>=999.5){q/=1000;i++}return i<SUF.length?(q<10?q.toFixed(2):q<100?q.toFixed(1):q.toFixed(0)).replace(".",",")+" "+SUF[i]:v.toExponential(2).replace(".",",")}
-raiz.Nucleo={MAQ,ETAPAS,ARBOL,ETERNAS,porId,nuevo,guarda,calc,precio,maximo,compra,costeA,abierta,aprende,suma,atrapa,cometa,paso,etapa,gana,bigbang,eterna,fuera,fmt};
-})(globalThis);
+const W=960,H=540;
+const TIPOS={
+  perro:{hp:2,r:24,pts:50},      // tibicena: avanza ondulando
+  roca:{hp:4,r:30,pts:70},       // se parte en dos
+  piedra:{hp:1,r:15,pts:25},
+  murci:{hp:1,r:18,pts:60},      // se lanza a por ti
+  ojo:{hp:5,r:26,pts:120},       // dispara
+  brasa:{hp:3,r:20,pts:100}      // explota en círculo al morir
+};
+const ZONAS=[
+  {n:"La costa sin sol",dur:32,cada:1.6,t:["perro","perro","roca","murci"]},
+  {n:"La cueva de lava",dur:36,cada:1.4,t:["murci","roca","brasa","perro","murci"]},
+  {n:"La tormenta",dur:38,cada:1.35,t:["ojo","perro","murci","brasa"]},
+  {n:"Más allá del cielo",dur:34,cada:1.2,t:["ojo","roca","brasa","murci","perro"],jefe:true}
+];
+const MEJORAS=[
+  {id:"triple",n:"Pipas dobles",d:"Disparas una pipa más",max:3},
+  {id:"rapido",n:"Pico rápido",d:"Disparas un 25 % más rápido",max:3},
+  {id:"fuerza",n:"Pipas de fuego",d:"Cada pipa hace un 60 % más de daño",max:3},
+  {id:"iman",n:"Imán de sol",d:"La luz viene a ti desde más lejos",max:2},
+  {id:"pluma",n:"Pluma ligera",d:"Embistes más a menudo",max:2},
+  {id:"pico",n:"Pico de hierro",d:"Embestir hace el doble de daño",max:2},
+  {id:"nido",n:"Corazón de gofio",d:"Una vida más y te curas entero",max:2},
+  {id:"pollo",n:"Pollito valiente",d:"Un amigo vuela contigo y dispara",max:2}
+];
+const JEFE={hp:330,r:78};
+function nuevo(seed=Date.now()){
+  return{t:0,modo:"juego",zona:0,tz:0,sp:1,seed:seed>>>0||1,pts:0,combo:0,comboT:0,luz:0,ev:[],mej:{},opc:[],jefe:null,
+    p:{x:180,y:270,vx:0,vy:0,vida:5,max:5,inv:1.5,cd:0,dash:0,dashCd:0,quiere:0,dx:1,dy:0},
+    balas:[],malas:[],enem:[],luces:[]};
+}
+function rnd(G){G.seed=(G.seed*1664525+1013904223)>>>0;return G.seed/4294967296}
+function crea(G,tipo,x,y,o={}){const T=TIPOS[tipo];const k=1+G.zona*.22;
+  const e={tipo,x,y,r:T.r,hp:Math.ceil(T.hp*k),t:0,y0:y,vx:0,vy:0,f:rnd(G)*6.28,cd:1+rnd(G),golpe:0,...o};G.enem.push(e);return e}
+function mala(G,x,y,a,v,r=7){if(G.malas.length<260)G.malas.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r,roz:0})}
+function suelta(G,x,y,n){for(let i=0;i<n;i++){const a=rnd(G)*6.28;G.luces.push({x,y,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:0})}}
+function muere(G,e){e.hp=0;G.combo++;G.comboT=2.6;const m=1+Math.min(9,Math.floor(G.combo/6));
+  G.pts+=TIPOS[e.tipo].pts*m;G.ev.push({k:"boom",x:e.x,y:e.y,r:e.r});suelta(G,e.x,e.y,e.tipo==="piedra"?1:2);
+  if(e.tipo==="roca")for(const s of[-1,1])crea(G,"piedra",e.x,e.y+s*14,{vx:-150,vy:s*85});
+  if(e.tipo==="brasa")for(let i=0;i<8;i++)mala(G,e.x,e.y,i*Math.PI/4+.2,150)}
+function duele(G){const p=G.p;if(p.inv>0||p.dash>0||G.modo!=="juego")return;p.vida--;p.inv=1.6;G.combo=0;G.malas=G.malas.filter(b=>Math.hypot(b.x-p.x,b.y-p.y)>150);G.ev.push({k:"ay",x:p.x,y:p.y});
+  if(p.vida<=0){G.modo="fin";G.ev.push({k:"fin"})}}
+function dispara(G){const p=G.p,m=G.mej,n=1+(m.triple||0),d=1+(m.fuerza||0)*.6;
+  for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.13;G.balas.push({x:p.x+26,y:p.y+2,vx:Math.cos(a)*720,vy:Math.sin(a)*720,d})}
+  p.cd=.17*Math.pow(.8,m.rapido||0);G.ev.push({k:"pio"})}
+function aparece(G,Z){const t=G.zona===0&&G.tz>12&&!G.enem.some(e=>e.tipo==="ojo")&&rnd(G)<.12?"ojo":Z.t[Math.floor(rnd(G)*Z.t.length)],y=60+rnd(G)*(H-120);
+  if(t==="perro"){const n=2+Math.floor(rnd(G)*3);for(let i=0;i<n;i++)crea(G,"perro",W+40+i*62,y,{f:-i*.6})}
+  else crea(G,t,W+40,y)}
+function mueveEnem(G,e,dt){const p=G.p;e.t+=dt;e.golpe=Math.max(0,e.golpe-dt);const k=1+G.zona*.12;
+  switch(e.tipo){
+    case"perro":e.x-=165*k*dt;e.y=e.y0+Math.sin(e.t*2.6+e.f)*62;break;
+    case"roca":e.x-=95*k*dt;e.y=Math.max(40,Math.min(H-40,e.y+Math.sin(e.f)*22*dt));break;
+    case"piedra":e.x+=e.vx*dt;e.y+=e.vy*dt;break;
+    case"murci":if(e.t<1.1){e.x-=130*dt;e.y=e.y0+Math.sin(e.t*9)*12}else{if(!e.va){e.va=1;const a=Math.atan2(p.y-e.y,p.x-e.x);e.vx=Math.cos(a)*400*k;e.vy=Math.sin(a)*400*k;G.ev.push({k:"chillido"})}e.x+=e.vx*dt;e.y+=e.vy*dt}break;
+    case"ojo":e.x+=(e.x>700?-150:-24)*dt;e.y=e.y0+Math.sin(e.t*1.3+e.f)*46;e.cd-=dt;if(e.cd<0&&e.x<W&&e.x>p.x+60){e.cd=1.9/k;mala(G,e.x-20,e.y,Math.atan2(p.y-e.y,p.x-e.x),235*k);G.ev.push({k:"fuego"})}break;
+    case"brasa":e.x-=120*k*dt;e.y=e.y0+Math.cos(e.t*1.8+e.f)*90;break;
+  }}
+function paso(G,inp,dt){
+  if(G.modo!=="juego")return;
+  const p=G.p,m=G.mej,Z=ZONAS[G.zona];G.t+=dt;G.tz+=dt;
+  // Pío
+  let ix=inp.x||0,iy=inp.y||0;const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
+  p.inv=Math.max(0,p.inv-dt);p.dashCd=Math.max(0,p.dashCd-dt);
+  if(inp.dash)p.quiere=.2;p.quiere-=dt;if(p.quiere>0&&p.dashCd<=0){p.quiere=0;p.dash=.2;p.dashCd=.95*Math.pow(.75,m.pluma||0);p.dx=l>.1?ix/(Math.min(1,l)):1;p.dy=l>.1?iy/(Math.min(1,l)):0;G.ev.push({k:"dash",x:p.x,y:p.y})}
+  if(p.dash>0){p.dash-=dt;p.vx=p.dx*900;p.vy=p.dy*900;if(p.dash<=0){p.vx*=.3;p.vy*=.3;p.inv=Math.max(p.inv,.12)}}
+  else{const s=1-Math.exp(-14*dt);p.vx+=(ix*340-p.vx)*s;p.vy+=(iy*340-p.vy)*s}
+  p.x=Math.max(30,Math.min(W-40,p.x+p.vx*dt));p.y=Math.max(30,Math.min(H-34,p.y+p.vy*dt));
+  p.cd-=dt;if(inp.fuego&&p.cd<=0)dispara(G);
+  if(G.combo&&(G.comboT-=dt)<=0)G.combo=0;
+  // aparecen enemigos
+  if(!G.jefe&&G.tz<Z.dur){G.sp-=dt;if(G.sp<=0){G.sp=Z.cada*(.75+rnd(G)*.5)*(1-.3*G.tz/Z.dur);aparece(G,Z)}}
+  // balas de Pío
+  for(const b of G.balas){b.x+=b.vx*dt;b.y+=b.vy*dt;
+    for(const e of G.enem)if(e.hp>0&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+7){b.x=9999;e.hp-=b.d;e.golpe=.09;G.ev.push({k:"toc",x:e.x-e.r,y:b.y});if(e.hp<=0)muere(G,e);break}}
+  G.balas=G.balas.filter(b=>b.x<W+20&&b.y>-20&&b.y<H+20);
+  if(G.jefe&&!G.jefe.muere)for(const b of G.balas)if(b.x<9000&&Math.hypot(G.jefe.x-b.x,G.jefe.y-b.y)<G.jefe.r){dano(G,b.d,b.x,b.y);b.x=9999}
+  // pollitos
+  const np=m.pollo||0;if(np&&inp.fuego){G.pc=(G.pc||0)-dt;if(G.pc<=0){G.pc=.42;for(let i=0;i<np;i++){const q=pollito(G,i);G.balas.push({x:q.x+14,y:q.y,vx:700,vy:0,d:.8})}}}
+  if(G.jefe)pasoJefe(G,dt);
+  // enemigos
+  for(const e of[...G.enem]){mueveEnem(G,e,dt);if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+13){if(p.dash>0){if(!e.dg||G.t-e.dg>.3){e.dg=G.t;e.hp-=2+2*(m.pico||0);e.golpe=.1;if(e.hp<=0)muere(G,e)}}else duele(G)}}
+  G.enem=G.enem.filter(e=>e.hp>0&&e.x>-90&&e.y>-140&&e.y<H+140&&e.x<W+420);
+  // balas enemigas: rozarlas sin que te den suma luz
+  for(const b of G.malas){b.x+=b.vx*dt;b.y+=b.vy*dt;const d=Math.hypot(b.x-p.x,b.y-p.y);
+    if(d<b.r+10){if(p.dash<=0&&p.inv<=0){duele(G);b.x=-999}}
+    else if(d<b.r+30&&!b.roz){b.roz=1;G.pts+=15;G.ev.push({k:"roce",x:p.x,y:p.y})}}
+  G.malas=G.malas.filter(b=>b.x>-30&&b.x<W+30&&b.y>-30&&b.y<H+30);
+  // luz del sol
+  const im=95+75*(m.iman||0);
+  for(const c of G.luces){c.t+=dt;const d=Math.hypot(p.x-c.x,p.y-c.y)||1;
+    if(d<im||c.va){c.va=1;const v=430+c.t*60;c.x+=(p.x-c.x)/d*v*dt;c.y+=(p.y-c.y)/d*v*dt}else{c.vx*=1-2.5*dt;c.vy*=1-2.5*dt;c.x+=(c.vx-55)*dt;c.y+=c.vy*dt}
+    if(d<24){c.x=-999;G.luz++;G.pts+=10;G.ev.push({k:"luz",x:p.x,y:p.y});if(G.luz%45===0&&p.vida<p.max){p.vida++;G.ev.push({k:"vida",x:p.x,y:p.y})}}}
+  G.luces=G.luces.filter(c=>c.x>-30&&c.t<12);
+  if(G.modo==="juego"&&!G.jefe&&G.tz>Z.dur&&!G.enem.length)acabaZona(G);
+}
+function pollito(G,i){return{x:G.p.x-26+Math.sin(G.t*2+i)*8,y:G.p.y+(i?46:-46)+Math.sin(G.t*3+i*2)*7}}
+function acabaZona(G){G.malas=[];
+  if(ZONAS[G.zona].jefe){G.jefe={x:W+140,y:270,hp:JEFE.hp,max:JEFE.hp,r:JEFE.r,t:0,fase:1,cd:2.2,n:0,giro:0,golpe:0,muere:0};G.ev.push({k:"jefe"});return}
+  const quedan=MEJORAS.filter(m=>(G.mej[m.id]||0)<m.max);G.opc=[];
+  while(G.opc.length<3&&quedan.length)G.opc.push(quedan.splice(Math.floor(rnd(G)*quedan.length),1)[0]);
+  G.modo="mejora";G.ev.push({k:"zona"})}
+function elige(G,i){const m=G.opc[i];if(G.modo!=="mejora"||!m)return;const p=G.p;G.mej[m.id]=(G.mej[m.id]||0)+1;
+  if(m.id==="nido"){p.max++;p.vida=p.max}else p.vida=Math.min(p.max,p.vida+1);
+  G.zona++;G.tz=0;G.sp=1.2;G.opc=[];G.balas=[];G.malas=[];G.enem=[];G.luces=[];p.x=180;p.y=270;p.vx=p.vy=0;p.dash=0;p.inv=1.5;G.modo="juego"}
+// Guayota: tres fases, cada una con ataques nuevos. Avisa antes de cada ataque.
+function pasoJefe(G,dt){const j=G.jefe,p=G.p;j.t+=dt;j.golpe=Math.max(0,j.golpe-dt);
+  if(j.muere>0){j.muere-=dt;if(rnd(G)<dt*16)G.ev.push({k:"boom",x:j.x+(rnd(G)-.5)*150,y:j.y+(rnd(G)-.5)*150,r:36});if(j.muere<=0){G.jefe=null;G.modo="gana";G.pts+=5000+p.vida*500;G.ev.push({k:"gana"})}return}
+  const meta=760+Math.sin(j.t*.5)*40;j.x+=(meta-j.x)*Math.min(1,dt*1.4);j.y=270+Math.sin(j.t*.8)*(j.fase===1?100:140);
+  const f=j.hp>j.max*.66?1:j.hp>j.max*.33?2:3;if(f!==j.fase){j.fase=f;j.cd=1.8;G.malas=[];suelta(G,j.x-60,j.y,10);G.ev.push({k:"rugido"})}
+  if(j.x>880)return;j.cd-=dt;
+  if(j.cd<=0){j.n++;const a=Math.atan2(p.y-j.y,p.x-j.x),q=j.n%(j.fase+1);
+    if(q===0){for(let i=-2;i<=2;i++)mala(G,j.x-50,j.y,a+i*.2,225,9);j.cd=1.5}
+    else if(q===1){const hueco=1+Math.floor(rnd(G)*6);for(let i=0;i<9;i++)if(i!==hueco&&i!==hueco+1)G.malas.push({x:W+10,y:30+i*60,vx:-185,vy:0,r:11,roz:0});j.cd=2.3}
+    else if(q===2){for(let i=0;i<14;i++)mala(G,j.x,j.y,i/14*6.283+j.giro,165,8);j.giro+=.22;j.cd=1.5}
+    else{for(let i=0;i<3;i++)crea(G,"perro",W+30+i*62,90+rnd(G)*360,{f:-i*.6});j.cd=2}
+    G.ev.push({k:"fuego"})}
+  if(Math.hypot(j.x-p.x,j.y-p.y)<j.r+12){if(p.dash>0){if(!j.dg||G.t-j.dg>.4){j.dg=G.t;dano(G,5+5*(G.mej.pico||0),p.x+20,p.y)}}else duele(G)}}
+function dano(G,d,x,y){const j=G.jefe;if(!j||j.muere>0||j.x>880)return;j.hp-=d;j.golpe=.07;G.ev.push({k:"toc",x,y});if(j.hp<=0){j.hp=0;j.muere=2.6;G.malas=[];for(const e of G.enem)e.hp=0;G.ev.push({k:"rugido"})}}
+raiz.Nucleo={elige,pollito,W,H,TIPOS,ZONAS,MEJORAS,nuevo,paso,crea,rnd,mala,suelta};
+})(typeof globalThis!=="undefined"?globalThis:window);

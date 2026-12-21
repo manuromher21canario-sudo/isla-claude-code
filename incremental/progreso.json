@@ -1,0 +1,45 @@
+{
+ "version": 5,
+ "ahora": "El revisor lo prueba a fondo y yo arreglo lo que encuentre",
+ "fases": [
+  {
+   "n": "El agujero negro y lo que se traga",
+   "e": "hecho"
+  },
+  {
+   "n": "8 máquinas y 33 estrellas de mejora",
+   "e": "hecho"
+  },
+  {
+   "n": "9 etapas: de mota a universo",
+   "e": "hecho"
+  },
+  {
+   "n": "Big Bang y mejoras eternas",
+   "e": "hecho"
+  },
+  {
+   "n": "Jugar con mando",
+   "e": "hecho"
+  },
+  {
+   "n": "Revisión y arreglos",
+   "e": "ahora"
+  },
+  {
+   "n": "Logros y retos",
+   "e": "luego"
+  },
+  {
+   "n": "Lo que tú pidas después de probarlo",
+   "e": "luego"
+  }
+ ],
+ "revisor": "Acaba de empezar con el juego nuevo",
+ "diario": [
+  "Ya se puede jugar entero con mando, y vibra",
+  "Juego nuevo: incremental de agujeros negros",
+  "Un robot se lo ha pasado en 45-60 minutos",
+  "Descartado el mundo abierto con el pájaro"
+ ]
+}

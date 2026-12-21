@@ -1,48 +1,49 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hambre de universo</title><meta name="description" content="Juego incremental: eres un agujero negro y te tragas el universo.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap">
+<title>Pío y el sol robado</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
 <style>
-:root{color-scheme:dark;--c:#ffd9a0;--o:#ff6a2a;--p:#0c0817}
-*{box-sizing:border-box;min-width:0}html,body{height:100%}
-body{margin:0;background:#05030b;color:#f3ecff;font:500 16px/1.35 "Chakra Petch",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-main{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100vh;height:100dvh}
-#campo{position:relative;overflow:hidden;touch-action:none}#c{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:none}
-.arr{position:absolute;pointer-events:none;text-shadow:0 1px 8px #000c}
-#masa{left:0;right:0;top:14px;text-align:center}#m{font-size:clamp(34px,5.4vw,66px);font-weight:700;line-height:1;color:#fff}#ps{font-size:18px;color:var(--c)}
-#meta{left:50%;transform:translateX(-50%);bottom:16px;width:min(86%,460px);text-align:center;font-size:16px}#meta div{height:10px;border-radius:9px;background:#fff2;margin-top:6px;overflow:hidden}#meta i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--o),var(--c))}
-#pista{left:0;right:0;top:27%;text-align:center;font-size:21px;font-weight:600;transition:opacity .6s}
-#gran{left:0;right:0;top:24%;text-align:center;opacity:0;font-size:19px}#gran b{display:block;font-size:clamp(34px,6vw,72px);line-height:1;color:var(--c)}#gran.on{animation:gran 3.4s both}@keyframes gran{0%{opacity:0;transform:scale(1.5)}14%,70%{opacity:1;transform:none}100%{opacity:0}}
-button{font:600 16px/1.2 "Chakra Petch",sans-serif;color:inherit;border:0;border-radius:10px;cursor:pointer;background:#fff1;min-height:42px;padding:8px 14px}button:focus-visible{outline:2px solid #fff;outline-offset:2px}button:disabled{cursor:default}
-#onda{position:absolute;left:16px;bottom:16px;width:86px;height:86px;border-radius:50%;padding:0;font-size:14px;background:#0009}#onda::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--c) calc(var(--k,0)*360deg),#fff2 0);-webkit-mask:radial-gradient(closest-side,#0000 86%,#000 87%);mask:radial-gradient(closest-side,#0000 86%,#000 87%)}#onda.ya{background:var(--o);color:#fff}
-#bA{position:absolute;right:16px;top:16px;background:#0009;border:1px solid var(--c)}#bA b{display:inline-block;margin-left:8px;min-width:24px;border-radius:20px;background:var(--o);color:#fff;text-align:center}#bA b:empty{display:none}
-aside{background:var(--p);display:flex;flex-direction:column;border-left:1px solid #fff2}
-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:10px 10px 0}nav button{border-radius:10px 10px 0 0;background:none;color:#b3a7c9}nav .on{background:#fff1;color:#fff}
-.hoja{display:none;flex:1;overflow:auto;padding:12px 10px 20px;background:#ffffff0a;margin:0 10px 10px;border-radius:0 0 10px 10px}.hoja.on{display:block}
-#cant{display:flex;gap:6px;margin-bottom:10px}#cant button{flex:1;min-height:36px;padding:4px}#cant .on{background:var(--c);color:#170d1c}
-.maq{display:grid;grid-template-columns:1fr auto;gap:1px 10px;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;opacity:.5}.maq.si{opacity:1;background:#ffffff1f;box-shadow:inset 0 0 0 1px var(--c)}.maq.si:active{transform:scale(.98)}.maq b{font-size:18px}.maq em{font-style:normal;font-size:24px;font-weight:700;grid-row:span 2;align-self:center;color:var(--c)}.maq small{font-size:14px;font-weight:500;color:#cfc4e2}.maq span{font-size:16px}.maq.no span{color:#ff9d85}.maq u{grid-column:1/-1;height:3px;border-radius:3px;background:#fff2;margin-top:6px;overflow:hidden;text-decoration:none}.maq u i{display:block;height:100%;background:var(--c)}
-h2{margin:4px 0 8px;font-size:24px;line-height:1.1}.hoja p{margin:0 0 12px;color:#d6cce6}
-.gordo{width:100%;min-height:56px;font-size:19px;background:var(--o);color:#fff;margin-bottom:16px}.gordo:disabled{background:#fff1;color:#9d92b3}
-.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.fila button{flex:1 1 45%;font-size:14px}
-#arbol{position:absolute;inset:0;display:none;background:#05030be8}#arbol.on{display:block}#arbol svg{width:100%;height:calc(100% - 96px)}#ficha{position:absolute;left:0;right:0;bottom:0;height:96px;padding:10px 90px 10px 20px;text-align:center;background:#0c0817}#ficha b{font-size:21px;color:var(--c)}#ficha p{margin:2px 0 0}#cA{position:absolute;right:16px;top:16px;z-index:2}
-.es{cursor:pointer;outline:none}.es:focus-visible circle.h{stroke:#fff;stroke-width:4}.es text{font:600 15px "Chakra Petch",sans-serif;fill:#e9e0f7;text-anchor:middle;pointer-events:none}
-.es.puedo .h{animation:lat 1s infinite alternate}@keyframes lat{to{stroke-width:9}}
-#fases{list-style:none;margin:0 0 18px;padding:0}#fases li{position:relative;padding:0 0 16px 36px;color:#9d92b3}#fases li::before{content:"";position:absolute;left:4px;top:1px;width:18px;height:18px;border-radius:50%;background:#3a3050}#fases li::after{content:"";position:absolute;left:11px;top:21px;bottom:-1px;width:3px;background:#3a3050}#fases li:last-child::after{display:none}#fases .hecho{color:#fff}#fases .hecho::before,#fases .hecho::after{background:var(--c)}#fases .ahora{color:#fff;font-weight:700}#fases .ahora::before{background:var(--o);animation:pul 1s infinite alternate}@keyframes pul{to{box-shadow:0 0 0 7px #ff6a2a44}}#fases span{display:block;font-weight:500;font-size:15px;color:var(--c)}
-#diario{margin:0;padding-left:18px;color:#d6cce6}#nueva{display:none;width:100%;background:#0f8a6a;color:#fff;margin-bottom:12px}
-#modal{position:fixed;inset:0;display:none;place-items:center;background:#000b;z-index:9;padding:16px}#modal.on{display:grid}#modal>div{background:#171026;border-radius:16px;padding:24px;max-width:430px;width:100%;text-align:center}#modal textarea{width:100%;height:90px;background:#0008;color:#fff;border:1px solid #fff4;border-radius:8px;font:16px monospace;margin-bottom:10px}#modal p{margin:0 0 14px}
-.pf{outline:3px solid #fff!important;outline-offset:2px}.es.pf{outline:none!important}.es.pf .h{stroke:#fff;stroke-width:7}
-#ayuda{display:none;left:16px;top:14px;font-size:15px;line-height:1.55}.conmando #ayuda{display:block}#ayuda b{display:inline-block;min-width:26px;margin-right:6px;padding:0 6px;border-radius:12px;background:#fff;color:#170d1c;text-align:center}.conmando #pista{display:none}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:52% 48%}aside{border-left:0}#meta{left:auto;right:12px;transform:none;width:calc(100% - 128px)}#bA{top:auto;bottom:74px}#ayuda{display:none!important}#onda{width:72px;height:72px;left:12px;bottom:12px}#ficha{padding:8px 14px}.hoja{padding-top:10px}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#gran.on{animation:gran 3.4s both!important;animation-duration:3.4s!important}}
-</style></head><body><main>
-<div id="campo"><canvas id="c"></canvas>
-<div class="arr" id="masa"><div id="m">0</div><div id="ps"></div></div><div class="arr" id="pista">Pasa el ratón por encima del polvo para tragártelo</div><div class="arr" id="gran"><span id="g1"></span><b id="g2"></b></div>
-<div class="arr" id="meta"><span id="mt"></span><div><i id="mb"></i></div></div>
-<div class="arr" id="ayuda"><b>L</b>mover el campo<br><b>✚</b>elegir <b>A</b>comprar<br><b>Y</b>constelación<br><b>X</b>onda<br><b>LB RB</b>pestañas<br><b>LT</b>x1, x10, máx.</div><button id="onda" hidden>Onda</button><button id="bA">Constelación<b id="nA"></b></button>
-<div id="arbol"><button id="cA">Volver</button><svg id="sv" viewBox="-480 -440 1150 880"></svg><div id="ficha"><b id="fn"></b><p id="fd"></p></div></div></div>
-<aside><nav><button data-h="maqs" class="on">Máquinas</button><button data-h="bang">Big Bang</button><button data-h="ruta">Roadmap</button></nav>
-<div class="hoja on" id="maqs"><div id="cant"><button data-n="1" class="on">x1</button><button data-n="10">x10</button><button data-n="0">Máx.</button></div><div id="lista"></div></div>
-<div class="hoja" id="bang"><h2>Big Bang</h2><p id="bt"></p><button class="gordo" id="bb"></button><h2>Mejoras eternas</h2><p>Tienes <b id="sg"></b> singularidades para gastar. Gastarlas no te quita su bonus.</p><div id="ets"></div><div class="fila"><button id="son"></button><button id="copia">Copiar o pegar partida</button><button id="cero">Borrar partida</button></div></div>
-<div class="hoja" id="ruta"><button id="nueva">Hay una versión nueva: cargarla</button><h2>Por dónde voy</h2><ul id="fases"></ul><h2>El revisor</h2><p id="rev"></p><h2>Diario</h2><ul id="diario"></ul></div></aside></main>
-<div id="modal" role="dialog" aria-modal="true"><div><h2 id="mo1"></h2><p id="mo2"></p><textarea id="mo3" aria-label="Código de la partida"></textarea><div class="fila" id="mo4"></div></div></div>
-<script src="nucleo.js?v=5"></script><script src="dibujo.js?v=5"></script><script src="sonido.js?v=5"></script><script src="juego.js?v=5"></script><script src="mando.js?v=5"></script></body></html>
+*{box-sizing:border-box;min-width:0}html{color-scheme:dark}
+body{margin:0;background:#1a0f2c;color:#fff3df;font:600 17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:hidden}
+#caja{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#b9505c;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{display:block;width:100%;height:100%}
+.hud{position:absolute;pointer-events:none;text-shadow:0 2px 0 #0009;display:none}.jugando .hud{display:block}
+#izq{left:16px;top:12px;font-size:20px;font-weight:800;line-height:1.25}#vidas{color:#ff5d4a;font-size:26px;letter-spacing:2px}#soles i{display:inline-block;width:18px;height:18px;margin-right:6px;border-radius:50%;border:3px solid #ffd02e}#soles i.si{background:#ffd02e;box-shadow:0 0 12px #ffd02e}
+#obj{left:50%;top:12px;transform:translateX(-50%);text-align:center;font-size:19px;font-weight:800;width:min(46vw,420px)}#obj svg{display:block;margin:0 auto -2px;width:30px}#reloj{color:#ffd02e;font-size:28px;line-height:1}
+#bj{height:14px;border-radius:9px;background:#0008;overflow:hidden;margin-top:4px}#bj i{display:block;height:100%;background:#ff3a2a}
+#mini{right:14px;top:14px;width:clamp(96px,15vw,158px);aspect-ratio:1;border-radius:50%;border:3px solid #fff3df}
+#aviso{left:50%;bottom:26px;transform:translateX(-50%);width:min(92vw,600px);background:#1a0f2ce0;border-radius:16px;padding:12px 18px;text-shadow:none;visibility:hidden}#aviso b{display:block;color:#ffd02e;font-size:19px}
+#sitio{left:0;right:0;top:27%;text-align:center;font-size:clamp(28px,5vw,54px);font-weight:800;opacity:0;transition:opacity .5s}
+.capa{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:16px;background:#1a0f2c99;overflow:auto}.capa.on{display:flex}#menu{background:linear-gradient(#1a0f2c22,#1a0f2ccc)}
+h1{font-size:clamp(34px,7vw,86px);line-height:.92;margin:0;color:#ffd02e;text-shadow:0 5px 0 #a32a0c}h2{font-size:clamp(26px,4vw,44px);line-height:1.05;margin:0;color:#ffd02e}.capa p{margin:0;max-width:36em}
+button,.boton{font:800 18px/1.2 "Baloo 2",sans-serif;border:0;border-radius:14px;min-height:46px;padding:10px 26px;background:#e8471c;color:#fff;cursor:pointer;box-shadow:0 4px 0 #8c2408;text-decoration:none;display:inline-block}button:active{transform:translateY(3px);box-shadow:0 1px 0 #8c2408}button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sua{background:#fff3df;color:#2a1608;box-shadow:0 4px 0 #b98f6a}.fila{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.teclas{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;max-width:760px}.teclas b{background:#fff3df;color:#2a1608;border-radius:7px;padding:1px 9px;margin-right:4px}
+#mapaG{width:min(86vw,72vh);aspect-ratio:1;border-radius:18px}
+.tac{display:none;position:absolute;border-radius:50%;padding:0;min-height:0;width:74px;height:74px;font-size:14px;opacity:.82;touch-action:none}.tactil.jugando .tac{display:block}#palo{left:22px;bottom:22px;width:132px;height:132px;background:#fff3df33;box-shadow:none}#palo i{position:absolute;left:39px;top:39px;width:54px;height:54px;border-radius:50%;background:#fff3df}
+#tF{right:20px;bottom:24px;width:88px;height:88px}#tE{right:118px;bottom:20px}#tU{right:24px;bottom:122px}#tD{right:108px;bottom:104px;width:62px;height:62px}#tP{right:14px;top:calc(clamp(96px,15vw,158px) + 26px);width:52px;height:52px}.tactil #aviso{bottom:auto;top:92px;width:min(62vw,480px);font-size:15px}
+#ruta{max-width:1180px;margin:auto;padding:36px 20px 48px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px}#ruta h2{color:#fff3df;margin-bottom:14px}ol{list-style:none;margin:0;padding:0}
+#fases li{position:relative;padding:0 0 18px 46px;font-size:20px;line-height:1.3;color:#a99bbd}#fases li::before{content:"";position:absolute;left:6px;top:1px;width:24px;height:24px;border-radius:50%;background:#3a2a58}#fases li::after{content:"";position:absolute;left:16px;top:27px;bottom:-1px;width:4px;background:#3a2a58}#fases li:last-child::after{display:none}
+#fases .hecho{color:#fff3df}#fases .hecho::before,#fases .hecho::after{background:#ffd02e}#fases .hecho::before{content:"✓";color:#2a1608;text-align:center;font-weight:800;line-height:24px;font-size:16px}#fases .ahora{color:#fff;font-weight:800}#fases .ahora::before{background:#e8471c;animation:late 1.1s infinite alternate}@keyframes late{to{box-shadow:0 0 0 8px #e8471c55}}#fases .ahora span{display:block;font-weight:600;font-size:16px;color:#ffc7a8}
+.lado p{margin:0 0 16px}.lado b{display:block;color:#ffd02e;font-size:19px}#diario li{padding:5px 0;color:#d6c9e6}#ruta a{color:#ffd02e}
+#nueva{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;background:#0b7f93;box-shadow:0 4px 0 #075566;width:max-content;max-width:94vw}
+.pf{outline:4px solid #fff!important;outline-offset:4px}.tm{display:none}.conmando .tm{display:flex}.conmando .tt{display:none!important}
+@media(max-width:760px){#ruta{grid-template-columns:minmax(0,1fr)}#izq{font-size:16px}#vidas{font-size:20px}.tactil .teclas{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="caja"><canvas id="c"></canvas>
+<div class="hud" id="izq"><div id="vidas"></div><div id="soles"></div><div id="plu"></div></div>
+<div class="hud" id="obj"><svg viewBox="0 0 30 30"><path id="fl" d="M15 2 27 26 15 20 3 26Z" fill="#ffd02e" stroke="#1a0f2c" stroke-width="2"/></svg><div id="on"></div><div id="reloj"></div><div id="bj"><i></i></div></div>
+<canvas class="hud" id="mini" width="160" height="160"></canvas><div class="hud" id="sitio"></div><div class="hud" id="aviso"><b></b><span></span></div>
+<div class="tac" id="palo"><i></i></div><button class="tac" id="tF">Disparar</button><button class="tac" id="tE">Embestir</button><button class="tac" id="tU">Subir</button><button class="tac" id="tD">Bajar</button><button class="tac sua" id="tP">Pausa</button>
+<div class="capa on" id="menu"><h1>Pío y el sol robado</h1><p>Guayota ha roto el sol en cinco trozos y los ha escondido por la isla. Vuela a donde quieras y recupéralos.</p>
+<div class="fila"><button id="jugar" disabled>Levantando la isla…</button><button class="sua" id="cero" hidden>Empezar de cero</button><a class="boton sua" href="#ruta">Roadmap</a></div>
+<div class="teclas tm"><span><b>Palanca izq.</b>volar y girar</span><span><b>Palanca der.</b>o A y B: subir y bajar</span><span><b>RT</b>o X: disparar</span><span><b>RB</b>embestir</span><span><b>Y</b>mapa</span><span><b>Start</b>pausa</span></div><div class="teclas tt"><span><b>W A S D</b>o flechas: volar</span><span><b>Espacio</b>subir</span><span><b>Mayús</b>bajar</span><span><b>F</b>o clic: disparar</span><span><b>E</b>embestir</span><span><b>M</b>mapa</span><span><b>P</b>pausa</span></div><p class="tt">¿Tienes mando? Conéctalo y pulsa cualquier botón.</p></div>
+<div class="capa" id="pausa"><h2>Pausa</h2><div class="fila"><button id="seguir">Seguir</button><button class="sua" id="son"></button><a class="boton sua" href="#ruta">Roadmap</a></div></div>
+<div class="capa" id="mapa"><canvas id="mapaG" width="640" height="640"></canvas><button id="cierra">Volver a volar</button></div>
+<div class="capa" id="final"><h2>¡El sol ha vuelto!</h2><p id="ft"></p><button id="libre">Seguir volando de día</button></div>
+<div class="capa" id="roto"><h2>El 3D no ha podido arrancar</h2><p>Cierra otras pestañas y recarga. Mientras tanto puedes jugar al modo arcade.</p><a class="boton" href="arcade.html">Modo arcade</a></div></div>
+<section id="ruta"><div><h2>Por dónde voy</h2><ol id="fases"></ol></div><div class="lado"><p><b>El revisor</b><span id="rev"></span></p><p><b>Otros juegos</b><a href="arcade.html">Arcade de Pío</a> · <a href="incremental/">Incremental del agujero negro</a></p><p style="margin:0"><b>Diario</b></p><ol id="diario"></ol></div></section>
+<button id="nueva">Hay una versión nueva. Pulsa para cargarla</button>
+<script src="lib/three.min.js"></script><script src="mundo.js?v=6"></script><script src="escena.js?v=6"></script><script src="sonido.js?v=6"></script><script src="mando.js?v=6"></script><script src="juego.js?v=6"></script>
+</body></html>
