@@ -1,9 +1,9 @@
 // JUEGO: une números, dibujo, botones, guardado y roadmap.
 {
-const VERSION=4,$=i=>document.getElementById(i),N=Nucleo,D=Dibujo,f=N.fmt,x=$("c").getContext("2d"),CL="agujero-negro",mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e};
+const VERSION=5,$=i=>document.getElementById(i),N=Nucleo,D=Dibujo,f=N.fmt,x=$("c").getContext("2d"),CL="agujero-negro",mk=(t,c,s)=>{const e=document.createElement(t);if(c)e.className=c;if(s!==undefined)e.textContent=s;return e};
 const lee=k=>{try{return localStorage.getItem(k)}catch{return null}},escribe=(k,v)=>{try{localStorage.setItem(k,v);return true}catch{return false}};
 let gu=null;try{gu=JSON.parse(lee(CL))}catch{}
-let G=N.nuevo(gu),son=lee("an-sonido")!=="no",cant=1,t=0,ant=0,ui=0,et=N.etapa(G),borrado=false,quieto=0,atr=0,sel="ini",mc=[];const ultimo=new Map();
+let G=N.nuevo(gu),son=lee("an-sonido")!=="no",cant=1,t=0,ant=0,ui=0,et=N.etapa(G),borrado=false,golpe=0,quieto=0,atr=0,sel="ini",mc=[];const ultimo=new Map();
 const pon=(e,v)=>{if(ultimo.get(e)!==v){ultimo.set(e,v);e.textContent=v}},salva=()=>{if(!borrado)escribe(CL,JSON.stringify({...N.guarda(G),h:Date.now()}))};
 function modal(a,b,bot,txt){$("mo1").textContent=a;$("mo2").textContent=b;$("mo3").hidden=txt===undefined;$("mo3").value=txt||"";$("mo4").replaceChildren(...bot.map(([s,fn])=>{const q=mk("button","",s);q.onclick=()=>{if(fn?.()!==false)$("modal").classList.remove("on")};return q}));$("modal").classList.add("on");$("mo4").firstChild.focus()}
 function color(){const P=D.PAL[et],r=document.documentElement.style;r.setProperty("--c",P[2]);r.setProperty("--o",P[3])}
@@ -23,7 +23,7 @@ function arbol(){for(const a of N.ARBOL){const q=nod[a.id],h=G.arb.has(a.id),ab=
 $("bA").onclick=()=>{$("arbol").classList.add("on");D.campo.on=false;arbol();$("cA").focus()};const cierra=()=>$("arbol").classList.remove("on");$("cA").onclick=cierra;
 // ---- big bang ----
 const eb=N.ETERNAS.map(e=>{const b=mk("button","maq"),n=mk("b","",e.n),k=mk("em","",e.c),d=mk("small","",e.d);b.append(n,k,d);b.onclick=()=>{if(N.eterna(G,e.id)){Sonido.toca("estrella");salva();refresca()}else Sonido.toca("no")};$("ets").append(b);return{b,k,e}});
-$("bb").onclick=()=>{const s=N.gana(G);if(s<1)return Sonido.toca("no");modal("¿Provocar un Big Bang?",`Pierdes masa, máquinas y constelación. Ganas ${s} ${s===1?"singularidad":"singularidades"}: todo valdrá un ${s*25} % más de lo normal, para siempre.`,[["Mejor no"],["¡Big Bang!",()=>{N.bigbang(G);D.explota();et=N.etapa(G);color();Sonido.toca("bang");gran("Universo número",G.bangs+1);salva();refresca()}]])};
+$("bb").onclick=()=>{const s=N.gana(G);if(s<1)return Sonido.toca("no");modal("¿Provocar un Big Bang?",`Pierdes masa, máquinas y constelación. Ganas ${s} ${s===1?"singularidad":"singularidades"}: todo valdrá un ${s*25} % más de lo normal, para siempre.`,[["Mejor no"],["¡Big Bang!",()=>{N.bigbang(G);D.explota();golpe=1;et=N.etapa(G);color();Sonido.toca("bang");gran("Universo número",G.bangs+1);salva();refresca()}]])};
 // ---- refresco de textos, 8 veces por segundo ----
 function refresca(){pon($("m"),f(G.m));pon($("ps"),`${f(G.ps)} por segundo`);
  N.MAQ.forEach((q,i)=>{const e=mc[i],v=i===0||G.maq[i]>0||G.max>=q.c*.35;e.b.style.display=v?"":"none";if(!v)return;const w=cuantas(i),c=N.precio(G,i,w),s=c<=G.m;e.b.className="maq "+(s?"si":"no");pon(e.k,G.maq[i]);pon(e.c,`${w>1?"x"+w+"  ":""}${f(c)}`);pon(e.p,G.maq[i]?`${f(G.pm[i])}/s`:"");e.l.style.width=G.maq[i]%25*4+"%"});
@@ -32,7 +32,7 @@ function refresca(){pon($("m"),f(G.m));pon($("ps"),`${f(G.ps)} por segundo`);
  const o=$("onda");o.hidden=!G.f.onda;o.style.setProperty("--k",G.onda);o.classList.toggle("ya",G.onda>=1);
  const s=N.gana(G);pon($("bt"),`Cuando este universo se te quede pequeño, revienta todo y empieza otro. Cada singularidad da un 25 % más a todo, para siempre. Ahora mismo tu bonus es de +${G.singT*25} %.`);pon($("bb"),s?`Big Bang: +${f(s)} singularidades`:"Necesitas tragar 4 B en este universo");$("bb").disabled=s<1;pon($("sg"),f(G.sing));for(const q of eb){const h=G.et.has(q.e.id);q.b.className="maq "+(h||G.sing>=q.e.c?"si":"no");pon(q.k,h?"✓":String(q.e.c))}}
 // ---- ratón, dedo y teclado ----
-const donde=e=>{const r=$("c").getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},coge=(a,b,m)=>{const q=D.tocaCometa(a,b,m);if(q){const g=N.cometa(G);D.texto(q.x,q.y,"+"+f(g),1);Sonido.toca("cometa")}};
+const donde=e=>{const r=$("c").getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]},coge=(a,b,m)=>{const q=D.tocaCometa(a,b,m);if(q){const g=N.cometa(G);D.texto(q.x,q.y,"+"+f(g),1);Sonido.toca("cometa");golpe=.6}};
 const mueve=e=>{const[a,b]=donde(e);D.campo.x=a;D.campo.y=b;D.campo.on=true;quieto=0;coge(a,b,0)};
 $("c").addEventListener("pointermove",mueve);$("c").addEventListener("pointerdown",e=>{mueve(e);coge(...donde(e),18)});$("c").addEventListener("pointerleave",()=>D.campo.on=false);for(const n of["pointerup","pointercancel"])$("c").addEventListener(n,e=>{if(e.pointerType!=="mouse")D.campo.on=false});
 addEventListener("pointerdown",()=>Sonido.enciende(son));
@@ -41,9 +41,9 @@ $("onda").onclick=()=>{onda();$("onda").blur()};
 addEventListener("keydown",e=>{if($("modal").classList.contains("on")){if(e.key==="Escape")$("modal").classList.remove("on");return}if(e.code==="Space"&&!/^(BUTTON|TEXTAREA)$/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)onda()}if(e.key==="Escape")cierra()});
 // ---- bucle ----
 function cae(c,a,b){if(!c.va){N.suma(G,G.mano*c.val*.3);return}const r=N.atrapa(G,c.val,Math.random(),c.o?G.f.ondaX:1);atr++;D.texto(a,b,"+"+f(r.g),r.raro);Sonido.toca(r.raro?"raro":"cae");if(atr===6)$("pista").style.opacity=0}
-function avanza(dt){N.paso(G,dt);if(G.f.ondaA&&G.onda>=1)onda();const e=N.etapa(G);if(e!==et){const sube=e>et;et=e;color();if(sube){D.etapaNueva();Sonido.toca("etapa");gran("Ahora eres",N.ETAPAS[e].n);salva();if(e===8&&!G.fin){G.fin=true;salva();setTimeout(()=>modal("Te has tragado el universo entero",`Has tardado ${Math.round(G.t/60)} minutos y ${G.bangs} Big Bangs. No queda nada, pero puedes seguir creciendo.`,[["Seguir comiendo"]]),3200)}}}}
+function avanza(dt){N.paso(G,dt);if(G.f.ondaA&&G.onda>=1)onda();const e=N.etapa(G);if(e!==et){const sube=e>et;et=e;color();if(sube){D.etapaNueva();golpe=.8;Sonido.toca("etapa");gran("Ahora eres",N.ETAPAS[e].n);salva();if(e===8&&!G.fin){G.fin=true;salva();setTimeout(()=>modal("Te has tragado el universo entero",`Has tardado ${Math.round(G.t/60)} minutos y ${G.bangs} Big Bangs. No queda nada, pero puedes seguir creciendo.`,[["Seguir comiendo"]]),3200)}}}}
 function bucle(ms){requestAnimationFrame(bucle);const real=Math.max(0,(ms-ant)/1000||0),dt=Math.min(.05,real);ant=ms;t+=dt;
- if(real>2&&real<3600*9){const g=N.fuera(G,real);if(g>0&&real>120)D.texto(D.campo.x>0?D.campo.x:300,200,"+"+f(g),1);if(!g)N.paso(G,real)}else avanza(real);
+ if(real>2&&real<3600*9){const g=N.fuera(G,real);if(g>0&&real>120)D.texto(D.campo.x>0?D.campo.x:300,200,"+"+f(g),1);if(!g)N.paso(G,real)}else avanza(real);Juego.mando?.(dt);
  if(G.f.auto&&(quieto+=dt)>2)D.campo.on=false;D.mueve(G,dt,cae);D.pinta(x,G,t,dt);if((ui+=dt)>.125){ui=0;refresca()}}
 const mide=()=>{const r=$("campo").getBoundingClientRect();if(!r.width)return;$("c").width=Math.round(r.width);$("c").height=Math.round(r.height);D.mide(r.width,r.height)};addEventListener("resize",mide);
 setInterval(salva,8000);addEventListener("pagehide",salva);document.addEventListener("visibilitychange",()=>{if(document.hidden)salva()});
@@ -56,5 +56,6 @@ async function ruta(){try{const r=await fetch("progreso.json?"+Date.now(),{cache
 $("nueva").onclick=()=>{salva();location.href=location.pathname+"?v="+Date.now()};ruta();setInterval(ruta,15000);
 if(gu?.h){const s=(Date.now()-gu.h)/1000,g=N.fuera(G,s);if(g>0&&s>120)modal("Mientras no estabas",`Tus máquinas han tragado ${f(g)} en ${s>5400?Math.round(s/3600)+" horas":Math.round(s/60)+" minutos"}${s>28800?" (cuentan 8 como mucho)":""}.`,[["¡A seguir!"]]);et=N.etapa(G)}
 if(G.tot>30)$("pista").style.opacity=0;if(!matchMedia("(any-pointer:fine)").matches)$("pista").textContent="Arrastra el dedo sobre el polvo para tragártelo";
+globalThis.Juego={onda,sel:()=>sel,elige:i=>{sel=i;ficha()},estrella:i=>nod[i].g,son:()=>son,auto:()=>!!G.f.auto,campo:(a,b)=>{D.campo.x=a;D.campo.y=b;D.campo.on=true;quieto=0;coge(a,b,12)},golpe:()=>{const g=golpe;golpe=0;return g}};
 color();mide();refresca();requestAnimationFrame(bucle);globalThis.PRUEBA={get G(){return G},D,salva};
 }
