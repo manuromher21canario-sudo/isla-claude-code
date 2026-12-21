@@ -10,9 +10,22 @@ const TIPOS={
   brasa:{hp:3,r:20,pts:100}      // explota en círculo al morir
 };
 const ZONAS=[
-  {n:"La costa sin sol",dur:34,cada:1.0,t:["perro","perro","roca","murci"]}
+  {n:"La costa sin sol",dur:32,cada:1.6,t:["perro","perro","roca","murci"]},
+  {n:"La cueva de lava",dur:36,cada:1.4,t:["murci","roca","brasa","perro","murci"]},
+  {n:"La tormenta",dur:38,cada:1.35,t:["ojo","perro","murci","brasa"]},
+  {n:"Más allá del cielo",dur:34,cada:1.2,t:["ojo","roca","brasa","murci","perro"],jefe:true}
 ];
-const MEJORAS=[];
+const MEJORAS=[
+  {id:"triple",n:"Pipas dobles",d:"Disparas una pipa más",max:3},
+  {id:"rapido",n:"Pico rápido",d:"Disparas un 25 % más rápido",max:3},
+  {id:"fuerza",n:"Pipas de fuego",d:"Cada pipa hace un 60 % más de daño",max:3},
+  {id:"iman",n:"Imán de sol",d:"La luz viene a ti desde más lejos",max:2},
+  {id:"pluma",n:"Pluma ligera",d:"Embistes más a menudo",max:2},
+  {id:"pico",n:"Pico de hierro",d:"Embestir hace el doble de daño",max:2},
+  {id:"nido",n:"Corazón de gofio",d:"Una vida más y te curas entero",max:2},
+  {id:"pollo",n:"Pollito valiente",d:"Un amigo vuela contigo y dispara",max:2}
+];
+const JEFE={hp:330,r:78};
 function nuevo(seed=Date.now()){
   return{t:0,modo:"juego",zona:0,tz:0,sp:1,seed:seed>>>0||1,pts:0,combo:0,comboT:0,luz:0,ev:[],mej:{},opc:[],jefe:null,
     p:{x:180,y:270,vx:0,vy:0,vida:5,max:5,inv:1.5,cd:0,dash:0,dashCd:0,dx:1,dy:0},
@@ -62,6 +75,10 @@ function paso(G,inp,dt){
   for(const b of G.balas){b.x+=b.vx*dt;b.y+=b.vy*dt;
     for(const e of G.enem)if(e.hp>0&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+7){b.x=9999;e.hp-=b.d;e.golpe=.09;G.ev.push({k:"toc",x:e.x-e.r,y:b.y});if(e.hp<=0)muere(G,e);break}}
   G.balas=G.balas.filter(b=>b.x<W+20&&b.y>-20&&b.y<H+20);
+  if(G.jefe&&!G.jefe.muere)for(const b of G.balas)if(b.x<9000&&Math.hypot(G.jefe.x-b.x,G.jefe.y-b.y)<G.jefe.r){dano(G,b.d,b.x,b.y);b.x=9999}
+  // pollitos
+  const np=m.pollo||0;if(np&&inp.fuego){G.pc=(G.pc||0)-dt;if(G.pc<=0){G.pc=.42;for(let i=0;i<np;i++){const q=pollito(G,i);G.balas.push({x:q.x+14,y:q.y,vx:700,vy:0,d:.8})}}}
+  if(G.jefe)pasoJefe(G,dt);
   // enemigos
   for(const e of[...G.enem]){mueveEnem(G,e,dt);if(e.hp>0&&Math.hypot(e.x-p.x,e.y-p.y)<e.r+13){if(p.dash>0){if(!e.dg||G.t-e.dg>.3){e.dg=G.t;e.hp-=2+2*(m.pico||0);e.golpe=.1;if(e.hp<=0)muere(G,e)}}else duele(G)}}
   G.enem=G.enem.filter(e=>e.hp>0&&e.x>-90&&e.y>-140&&e.y<H+140&&e.x<W+420);
@@ -78,6 +95,28 @@ function paso(G,inp,dt){
   G.luces=G.luces.filter(c=>c.x>-30&&c.t<12);
   if(G.modo==="juego"&&!G.jefe&&G.tz>Z.dur&&!G.enem.length)acabaZona(G);
 }
-function acabaZona(G){G.malas=[];G.modo="gana";G.ev.push({k:"zona"})}
-raiz.Nucleo={W,H,TIPOS,ZONAS,MEJORAS,nuevo,paso,crea,rnd,mala,suelta};
+function pollito(G,i){return{x:G.p.x-26+Math.sin(G.t*2+i)*8,y:G.p.y+(i?46:-46)+Math.sin(G.t*3+i*2)*7}}
+function acabaZona(G){G.malas=[];
+  if(ZONAS[G.zona].jefe){G.jefe={x:W+140,y:270,hp:JEFE.hp,max:JEFE.hp,r:JEFE.r,t:0,fase:1,cd:2.2,n:0,giro:0,golpe:0,muere:0};G.ev.push({k:"jefe"});return}
+  const quedan=MEJORAS.filter(m=>(G.mej[m.id]||0)<m.max);G.opc=[];
+  while(G.opc.length<3&&quedan.length)G.opc.push(quedan.splice(Math.floor(rnd(G)*quedan.length),1)[0]);
+  G.modo="mejora";G.ev.push({k:"zona"})}
+function elige(G,i){const m=G.opc[i];if(G.modo!=="mejora"||!m)return;const p=G.p;G.mej[m.id]=(G.mej[m.id]||0)+1;
+  if(m.id==="nido"){p.max++;p.vida=p.max}else p.vida=Math.min(p.max,p.vida+1);
+  G.zona++;G.tz=0;G.sp=1.2;G.opc=[];G.balas=[];G.malas=[];G.enem=[];G.luces=[];p.x=180;p.y=270;p.vx=p.vy=0;p.dash=0;p.inv=1.5;G.modo="juego"}
+// Guayota: tres fases, cada una con ataques nuevos. Avisa antes de cada ataque.
+function pasoJefe(G,dt){const j=G.jefe,p=G.p;j.t+=dt;j.golpe=Math.max(0,j.golpe-dt);
+  if(j.muere>0){j.muere-=dt;if(rnd(G)<dt*16)G.ev.push({k:"boom",x:j.x+(rnd(G)-.5)*150,y:j.y+(rnd(G)-.5)*150,r:36});if(j.muere<=0){G.jefe=null;G.modo="gana";G.pts+=5000+p.vida*500;G.ev.push({k:"gana"})}return}
+  const meta=760+Math.sin(j.t*.5)*40;j.x+=(meta-j.x)*Math.min(1,dt*1.4);j.y=270+Math.sin(j.t*.8)*(j.fase===1?100:140);
+  const f=j.hp>j.max*.66?1:j.hp>j.max*.33?2:3;if(f!==j.fase){j.fase=f;j.cd=1.8;G.malas=[];suelta(G,j.x-60,j.y,10);G.ev.push({k:"rugido"})}
+  if(j.x>880)return;j.cd-=dt;
+  if(j.cd<=0){j.n++;const a=Math.atan2(p.y-j.y,p.x-j.x),q=j.n%(j.fase+1);
+    if(q===0){for(let i=-2;i<=2;i++)mala(G,j.x-50,j.y,a+i*.2,225,9);j.cd=1.5}
+    else if(q===1){const hueco=1+Math.floor(rnd(G)*6);for(let i=0;i<9;i++)if(i!==hueco&&i!==hueco+1)G.malas.push({x:W+10,y:30+i*60,vx:-185,vy:0,r:11,roz:0});j.cd=2.3}
+    else if(q===2){for(let i=0;i<14;i++)mala(G,j.x,j.y,i/14*6.283+j.giro,165,8);j.giro+=.22;j.cd=1.5}
+    else{for(let i=0;i<3;i++)crea(G,"perro",W+30+i*62,90+rnd(G)*360,{f:-i*.6});j.cd=2}
+    G.ev.push({k:"fuego"})}
+  if(Math.hypot(j.x-p.x,j.y-p.y)<j.r+12){if(p.dash>0){if(!j.dg||G.t-j.dg>.4){j.dg=G.t;dano(G,5+5*(G.mej.pico||0),p.x+20,p.y)}}else duele(G)}}
+function dano(G,d,x,y){const j=G.jefe;if(!j||j.muere>0||j.x>880)return;j.hp-=d;j.golpe=.07;G.ev.push({k:"toc",x,y});if(j.hp<=0){j.hp=0;j.muere=2.6;G.malas=[];for(const e of G.enem)e.hp=0;G.ev.push({k:"rugido"})}}
+raiz.Nucleo={elige,pollito,W,H,TIPOS,ZONAS,MEJORAS,nuevo,paso,crea,rnd,mala,suelta};
 })(typeof globalThis!=="undefined"?globalThis:window);

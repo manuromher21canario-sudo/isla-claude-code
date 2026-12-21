@@ -1,26 +1,29 @@
 {
- "version": 1,
- "hora": "",
- "ahora": "Construyendo las zonas 2, 3 y 4 y las mejoras",
+ "version": 2,
+ "ahora": "Levantando la isla en 3D: volcán, costa, bosque y pueblos",
  "fases": [
   {
-   "n": "Volar, disparar y embestir",
+   "n": "Modo arcade: 4 zonas, 8 mejoras y Guayota",
    "e": "hecho"
   },
   {
-   "n": "Zona 1: la costa sin sol",
-   "e": "hecho"
-  },
-  {
-   "n": "Mejoras y zonas 2, 3 y 4",
+   "n": "Mundo abierto: la isla en 3D y el vuelo",
    "e": "ahora"
   },
   {
-   "n": "Jefe final: Guayota",
+   "n": "Mapa, pueblos y plumas escondidas",
    "e": "luego"
   },
   {
-   "n": "Sonido, efectos y móvil",
+   "n": "Cinco misiones, en el orden que quieras",
+   "e": "luego"
+  },
+  {
+   "n": "Guayota sale del volcán",
+   "e": "luego"
+  },
+  {
+   "n": "Sonido y móvil",
    "e": "luego"
   },
   {
@@ -28,8 +31,10 @@
    "e": "luego"
   }
  ],
- "revisor": "Trabajando: está revisando la primera versión",
+ "revisor": "Está revisando el modo arcade",
  "diario": [
-  "Primera versión jugable: una zona y cuatro enemigos"
+  "Cambio de plan: ahora es un mundo abierto",
+  "Arcade terminado: cueva, tormenta, espacio y jefe final",
+  "Primera versión jugable"
  ]
 }

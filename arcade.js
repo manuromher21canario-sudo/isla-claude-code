@@ -1,6 +1,6 @@
 // JUEGO: une teclado, pantalla, sonido y roadmap.
 {
-const VERSION=1;
+const VERSION=2;
 const $=i=>document.getElementById(i),N=Nucleo,ctx=$("c").getContext("2d"),quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let G=N.nuevo(5),en="menu",t=0,ant=0,acum=0,rec=0,son=true;const tec={},dedo={id:null,x:0,y:0};
 try{rec=+localStorage.getItem("pio-record")||0;son=localStorage.getItem("pio-sonido")!=="no"}catch{}
@@ -9,7 +9,7 @@ const capa=n=>{en=n;for(const c of["menu","pausa","mejora","final"])$(c).classLi
 function empieza(){G=N.nuevo();Sonido.enciende(son);Sonido.musica(0);suelta();acum=0;capa("juego");document.activeElement?.blur?.()}
 function suelta(){for(const k in tec)tec[k]=false;dedo.id=null}
 const letrero=()=>{$("rec").textContent=rec?`Tu récord: ${rec}`:""};
-function hud(){const p=G.p;$("vidas").textContent="♥".repeat(Math.max(0,p.vida))+"♡".repeat(Math.max(0,p.max-p.vida));$("zona").textContent=N.ZONAS[G.zona].n;
+function hud(){const p=G.p;$("vidas").textContent="♥".repeat(Math.max(0,p.vida))+"♡".repeat(Math.max(0,p.max-p.vida));$("zona").textContent=G.jefe?"Guayota":N.ZONAS[G.zona].n;
   $("pts").innerHTML=`${G.pts}<div id="combo">${G.combo>=6?"Combo x"+(1+Math.min(9,Math.floor(G.combo/6))):""}</div>`;
   const j=G.jefe;$("barra").firstElementChild.style.cssText=`width:${j?Math.max(0,j.hp/j.max*100):Math.min(100,G.tz/N.ZONAS[G.zona].dur*100)}%;background:${j?"#ff3a3a":"#ffd02e"}`}
 function entrada(){let x=(tec.ArrowRight||tec.KeyD?1:0)-(tec.ArrowLeft||tec.KeyA?1:0),y=(tec.ArrowDown||tec.KeyS?1:0)-(tec.ArrowUp||tec.KeyW?1:0);
@@ -18,8 +18,8 @@ function entrada(){let x=(tec.ArrowRight||tec.KeyD?1:0)-(tec.ArrowLeft||tec.KeyA
 function cambia(){if(G.modo==="juego"||en!=="juego")return;
   if(G.modo==="mejora"){$("mt").textContent=`${N.ZONAS[G.zona].n}: superada`;$("cartas").replaceChildren(...G.opc.map((m,i)=>{const b=document.createElement("button");b.textContent=m.n;const s=document.createElement("small");s.textContent=m.d;b.append(s);b.onclick=()=>{N.elige(G,i);suelta();acum=0;Sonido.musica(G.zona);capa("juego")};return b}));capa("mejora");return}
   const gana=G.modo==="gana",nuevo=G.pts>rec;if(nuevo){rec=G.pts;guarda("pio-record",rec)}letrero();
-  $("ft").textContent=gana?(N.ZONAS.length<2?"¡Costa superada!":"¡El sol ha vuelto!"):"Pío ha caído";
-  $("fp").textContent=`${G.pts} puntos y ${G.luz} trozos de luz.${nuevo?" ¡Récord nuevo!":""}${gana&&N.ZONAS.length<2?" Las demás zonas están en camino: mira el roadmap.":""}`;Sonido.musica(-1);capa("final")}
+  $("ft").textContent=gana?"¡El sol ha vuelto!":"Pío ha caído";
+  $("fp").textContent=`${G.pts} puntos y ${G.luz} trozos de luz.${nuevo?" ¡Récord nuevo!":""}${gana?" Guayota vuelve a dormir dentro del volcán.":` Llegaste a: ${N.ZONAS[G.zona].n}.`}`;Sonido.musica(-1);capa("final")}
 function bucle(ms){const dt=Math.min(.05,(ms-ant)/1000||0);ant=ms;if(en!=="pausa")t+=dt;
   if(en==="juego"){acum+=dt;const i=entrada();let n=0;while(acum>=1/60&&n++<4){N.paso(G,i,1/60);i.dash=false;acum-=1/60}if(!n&&i.dash)tec.dash=true;Dibujo.eventos(G.ev,quieto);for(const e of G.ev)Sonido.toca(e.k);G.ev.length=0;hud();cambia()}
   Dibujo.pinta(ctx,G,t,en==="pausa"?0:dt);requestAnimationFrame(bucle)}
