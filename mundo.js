@@ -55,6 +55,8 @@ function pasoMision(M,dt){const m=M.mis,p=M.p;if(!m){
   if(M.espera>0){M.espera-=dt;return}
   for(const s of SITIOS)if(!M.sol.has(s.id)&&hypot(p.x-s.x,p.z-s.z)<20&&p.y<s.y+42){empieza(M,s.id);return}return}
  m.t+=dt;
+ // entrar en otro pueblo abandona el encargo a medias: así nunca bloquea los demás
+ if(m.id==="bosque"||m.id==="faro"){const o=SITIOS.find(s=>s.id!==m.id&&!M.sol.has(s.id)&&hypot(p.x-s.x,p.z-s.z)<20&&p.y<s.y+42);if(o&&!m.lleva){falla(M,true);M.espera=2.5;di(M,"Dejas el encargo a medias",`Vuelve a ${m.s.n} cuando quieras repetirlo.`,2.5);return}}
  if(m.id==="puerto"){m.queda-=dt;const a=aros[m.i];if(hypot(p.x-a.x,p.y-a.y,p.z-a.z)<11.5){m.i++;m.queda+=1;M.ev.push({k:"aro",x:a.x,y:a.y,z:a.z});if(m.i===10)return gana(M)}if(m.queda<=0){falla(M);di(M,"Candelaria, pescadora","¡Casi! Vuelve al puerto cuando quieras repetir.")}}
  if(m.id==="bosque"){let c=0;for(const q of m.pol){if(q.ok){c++;continue}if(!q.sig){if(hypot(p.x-q.x,p.y-q.y,p.z-q.z)<11){q.sig=true;q.n=m.pol.filter(k=>k.sig).length;M.ev.push({k:"pollito"})}}
    else{const L=q.n*4.5+2,tx=p.x+sin(p.yaw)*L,tz=p.z+cos(p.yaw)*L,k=1-exp(-5*dt);q.x+=(tx-q.x)*k;q.z+=(tz-q.z)*k;q.y+=(p.y-1-q.y)*k;if(hypot(q.x-m.s.x,q.z-m.s.z)<17&&q.y<m.s.y+30){q.ok=true;q.y=m.s.y+2;q.x=m.s.x+cos(q.n)*3;q.z=m.s.z+sin(q.n)*3;M.ev.push({k:"aro",x:q.x,y:q.y,z:q.z})}}}
@@ -89,7 +91,7 @@ function pasoJefe(M,dt){const p=M.p;let j=M.jefe;
   else if(a===2){for(let i=0;i<3;i++)crea(M,"murci",j.x+(i-1)*30,j.y+30,j.z,{jefe:1,cd:1+i*.5});j.cd=3}
   else{for(let i=0;i<5;i++)apunta(M,b,46+i*7,10);j.cd=2}
   M.ev.push({k:"dispara"})}
- if(hypot(p.x-j.x,p.y-j.y,p.z-j.z)<j.r+2){if(p.dash>0){if(M.t-(j.dg??-9)>.5){j.dg=M.t;hiere(M,5)}}else duele(M)}}
+ if(hypot(p.x-j.x,p.y-j.y,p.z-j.z)<j.r+2){if(p.dash>0){if(M.t-(j.dg??-9)>.5){j.dg=M.t;hiere(M,5);p.dash=0;p.v=-90;p.inv=max(p.inv,1)}}else duele(M)}}
 function hiere(M,d){const j=M.jefe;if(!j||j.muere>0||j.y<170)return;j.hp-=d*(tiene(M,50)?2:1);j.golpe=.1;M.ev.push({k:"toc",x:j.x-sin(j.yaw)*24,y:j.y,z:j.z-cos(j.yaw)*24});if(j.hp<=0){j.hp=0;j.muere=4;M.fuego=[];M.enem=[];M.ev.push({k:"rugido"})}}
 function blanco(M){const p=M.p,fx=-sin(p.yaw),fz=-cos(p.yaw);let b=null,m=1e9;const L=[...M.enem];if(M.jefe&&!M.jefe.muere)L.push(M.jefe);
  for(const e of L){const dx=e.x-p.x,dy=e.y-p.y,dz=e.z-p.z,d=hypot(dx,dy,dz)||1,c=(dx*fx+dz*fz)/d;if(d<170&&c>.55){const q=d*(2-c);if(q<m){m=q;b=e}}}return b}

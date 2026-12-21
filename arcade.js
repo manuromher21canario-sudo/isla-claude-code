@@ -1,6 +1,6 @@
 // JUEGO: une teclado, pantalla, sonido y roadmap.
 {
-const VERSION=6;
+const VERSION=7;
 const $=i=>document.getElementById(i),N=Nucleo,ctx=$("c").getContext("2d"),quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let G=N.nuevo(5),en="menu",t=0,ant=0,acum=0,rec=0,pa={x:0,y:0},son=true;const tec={},dedo={id:null,x:0,y:0};
 try{rec=+localStorage.getItem("pio-record")||0;son=localStorage.getItem("pio-sonido")!=="no"}catch{}
@@ -22,7 +22,7 @@ function cambia(){if(G.modo==="juego"||en!=="juego")return;
   $("ft").textContent=gana?"¡El sol ha vuelto!":"Pío ha caído";
   $("fp").textContent=`${G.pts} puntos y ${G.luz} trozos de luz.${nuevo?" ¡Récord nuevo!":""}${gana?" Guayota vuelve a dormir dentro del volcán.":` Llegaste a: ${N.ZONAS[G.zona].n}.`}`;Sonido.musica(-1);capa("final")}
 const VIB={ay:[.9,260],dash:[.3,80],boom:[.4,110],jefe:[1,800],rugido:[1,500],gana:[1,1000],fin:[1,700]},opM={pausa:s=>{if(en==="juego")capa("pausa");else if(!s&&en==="pausa"){suelta();acum=0;capa("juego")}}};
-for(const n of["pointerdown","keydown"])addEventListener(n,()=>{if(en==="juego")Sonido.enciende(son)});
+for(const n of["pointerdown","keydown"])addEventListener(n,()=>{Sonido.enciende(son)});
 function bucle(ms){const dt=Math.min(.05,(ms-ant)/1000||0);ant=ms;pa=Mando.lee(dt,opM);if(pa.dash||pa.b)tec.dash=true;if(en!=="pausa")t+=dt;
   if(en==="juego"){acum+=dt;const i=entrada();let n=0;while(acum>=1/60&&n++<4){N.paso(G,i,1/60);i.dash=false;acum-=1/60}if(!n&&i.dash)tec.dash=true;Dibujo.eventos(G.ev,quieto);for(const e of G.ev){Sonido.toca(e.k);if(VIB[e.k])Mando.vibra(...VIB[e.k])};G.ev.length=0;hud();cambia()}
   Dibujo.pinta(ctx,G,t,en==="pausa"?0:dt);requestAnimationFrame(bucle)}

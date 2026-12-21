@@ -13,4 +13,5 @@ const MEL=[[0,7,12,16,19,16,12,7],[-3,4,9,12,16,12,9,4],[-7,0,5,9,12,9,5,0],[-5,
 function sigue(){if(!ac||!on||mus<0||ac.state!=="running")return;const jefe=mus>=9,p=jefe?.15:.27;if(prox<ac.currentTime)prox=ac.currentTime+.05;while(prox<ac.currentTime+.35){const c=MEL[(paso>>4)%4],i=paso%8,b=jefe?196:262,n=c[i]-(jefe&&(i===3||i===4)?1:0);if(jefe||paso%2===0||(paso*7)%5<2)nota(b*2**(n/12),prox,.5,"triangle",.045);if(i===0)nota(b/4*2**(c[0]/12),prox,p*7,"sine",.1);if(jefe&&i%4===0)golpe(prox,.12,220,.3);paso++;prox+=p}}
 globalThis.Sonido={toca(k){if(!ac||!on||!F[k])return;const t=ac.currentTime;if(t-(ult[k]??-1)<.05)return;ult[k]=t;F[k](t)},
  enciende(b){on=b;try{if(b&&!ac){ac=new(globalThis.AudioContext||globalThis.webkitAudioContext)();vol=ac.createGain();const c=ac.createDynamicsCompressor();vol.connect(c);c.connect(ac.destination);vol.gain.value=.8}if(ac){if(b)ac.resume();else ac.suspend()}}catch{ac=null}if(!rel)rel=setInterval(sigue,120)},
+ get mudo(){return on&&(!ac||ac.state!=="running")},
  musica(z){mus=z}}}

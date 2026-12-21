@@ -1,6 +1,6 @@
 {
- "version": 6,
- "ahora": "El revisor prueba el mundo abierto y yo arreglo lo que encuentre",
+ "version": 7,
+ "ahora": "Esperando a que lo pruebes con tu mando y me digas qué cambiar",
  "fases": [
   {
    "n": "Mundo abierto: la isla en 3D y el vuelo",
@@ -24,15 +24,16 @@
   },
   {
    "n": "Revisión y arreglos",
-   "e": "ahora"
+   "e": "hecho"
   },
   {
    "n": "Lo que tú pidas después de probarlo",
-   "e": "luego"
+   "e": "ahora"
   }
  ],
- "revisor": "Empieza ahora con el mundo abierto",
+ "revisor": "Encontró 11 fallos y 4 detalles, casi todos del mando. Están todos corregidos.",
  "diario": [
+  "Mando: menús que ya no saltan solos y controles en la pausa",
   "Vuelve Pío, y ahora con mando",
   "Incremental de agujeros negros: guardado como juego aparte",
   "Arcade: 9 fallos del revisor arreglados",

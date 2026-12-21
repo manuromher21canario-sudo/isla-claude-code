@@ -3,7 +3,7 @@
 <title>Pío y el sol robado</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
 <style>
-*{box-sizing:border-box;min-width:0}html{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}.nota{color:#ffd02e}.nota:empty{display:none}html{color-scheme:dark}
 body{margin:0;background:#1a0f2c;color:#fff3df;font:600 17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:hidden}
 #caja{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#b9505c;touch-action:none;user-select:none;-webkit-user-select:none}
 #c{display:block;width:100%;height:100%}
@@ -38,12 +38,12 @@ button,.boton{font:800 18px/1.2 "Baloo 2",sans-serif;border:0;border-radius:14px
 <div class="tac" id="palo"><i></i></div><button class="tac" id="tF">Disparar</button><button class="tac" id="tE">Embestir</button><button class="tac" id="tU">Subir</button><button class="tac" id="tD">Bajar</button><button class="tac sua" id="tP">Pausa</button>
 <div class="capa on" id="menu"><h1>Pío y el sol robado</h1><p>Guayota ha roto el sol en cinco trozos y los ha escondido por la isla. Vuela a donde quieras y recupéralos.</p>
 <div class="fila"><button id="jugar" disabled>Levantando la isla…</button><button class="sua" id="cero" hidden>Empezar de cero</button><a class="boton sua" href="#ruta">Roadmap</a></div>
-<div class="teclas tm"><span><b>Palanca izq.</b>volar y girar</span><span><b>Palanca der.</b>o A y B: subir y bajar</span><span><b>RT</b>o X: disparar</span><span><b>RB</b>embestir</span><span><b>Y</b>mapa</span><span><b>Start</b>pausa</span></div><div class="teclas tt"><span><b>W A S D</b>o flechas: volar</span><span><b>Espacio</b>subir</span><span><b>Mayús</b>bajar</span><span><b>F</b>o clic: disparar</span><span><b>E</b>embestir</span><span><b>M</b>mapa</span><span><b>P</b>pausa</span></div><p class="tt">¿Tienes mando? Conéctalo y pulsa cualquier botón.</p></div>
-<div class="capa" id="pausa"><h2>Pausa</h2><div class="fila"><button id="seguir">Seguir</button><button class="sua" id="son"></button><a class="boton sua" href="#ruta">Roadmap</a></div></div>
+<div class="teclas tm"><span><b>Palanca izq.</b>volar y girar</span><span><b>Palanca der.</b>o A y B: subir y bajar</span><span><b>RT</b>o X: disparar</span><span><b>RB</b>embestir</span><span><b>Y</b>mapa</span><span><b>Start</b>pausa</span></div><div class="teclas tt"><span><b>W A S D</b>o flechas: volar</span><span><b>Espacio</b>subir</span><span><b>Mayús</b>bajar</span><span><b>F</b>o clic: disparar</span><span><b>E</b>embestir</span><span><b>M</b>mapa</span><span><b>P</b>pausa</span></div><p class="tt">¿Tienes mando? Conéctalo y pulsa cualquier botón.</p><p class="nota"></p></div>
+<div class="capa" id="pausa"><h2>Pausa</h2><div class="fila"><button id="seguir">Seguir</button><button class="sua" id="son"></button><a class="boton sua" href="#ruta">Roadmap</a></div><div class="teclas tm"><span><b>Palanca izq.</b>volar y girar</span><span><b>Palanca der.</b>o A y B: subir y bajar</span><span><b>RT</b>o X: disparar</span><span><b>RB</b>embestir</span><span><b>Y</b>mapa</span><span><b>Start</b>pausa</span></div><p class="nota"></p></div>
 <div class="capa" id="mapa"><canvas id="mapaG" width="640" height="640"></canvas><button id="cierra">Volver a volar</button></div>
 <div class="capa" id="final"><h2>¡El sol ha vuelto!</h2><p id="ft"></p><button id="libre">Seguir volando de día</button></div>
 <div class="capa" id="roto"><h2>El 3D no ha podido arrancar</h2><p>Cierra otras pestañas y recarga. Mientras tanto puedes jugar al modo arcade.</p><a class="boton" href="arcade.html">Modo arcade</a></div></div>
 <section id="ruta"><div><h2>Por dónde voy</h2><ol id="fases"></ol></div><div class="lado"><p><b>El revisor</b><span id="rev"></span></p><p><b>Otros juegos</b><a href="arcade.html">Arcade de Pío</a> · <a href="incremental/">Incremental del agujero negro</a></p><p style="margin:0"><b>Diario</b></p><ol id="diario"></ol></div></section>
 <button id="nueva">Hay una versión nueva. Pulsa para cargarla</button>
-<script src="lib/three.min.js"></script><script src="mundo.js?v=6"></script><script src="escena.js?v=6"></script><script src="sonido.js?v=6"></script><script src="mando.js?v=6"></script><script src="juego.js?v=6"></script>
+<script src="lib/three.min.js"></script><script src="mundo.js?v=7"></script><script src="escena.js?v=7"></script><script src="sonido.js?v=7"></script><script src="mando.js?v=7"></script><script src="juego.js?v=7"></script>
 </body></html>
