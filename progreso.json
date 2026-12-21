@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "hora": "",
+ "ahora": "Construyendo las zonas 2, 3 y 4 y las mejoras",
+ "fases": [
+  {
+   "n": "Volar, disparar y embestir",
+   "e": "hecho"
+  },
+  {
+   "n": "Zona 1: la costa sin sol",
+   "e": "hecho"
+  },
+  {
+   "n": "Mejoras y zonas 2, 3 y 4",
+   "e": "ahora"
+  },
+  {
+   "n": "Jefe final: Guayota",
+   "e": "luego"
+  },
+  {
+   "n": "Sonido, efectos y móvil",
+   "e": "luego"
+  },
+  {
+   "n": "Revisión completa y arreglos",
+   "e": "luego"
+  }
+ ],
+ "revisor": "Trabajando: está revisando la primera versión",
+ "diario": [
+  "Primera versión jugable: una zona y cuatro enemigos"
+ ]
+}
