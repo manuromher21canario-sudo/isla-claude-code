@@ -1,0 +1,18 @@
+const{JSDOM,VirtualConsole}=require("jsdom"),fs=require("fs"),D=process.argv[2],fallos=[];
+const h=fs.readFileSync(D+"/index.html","utf8").replace(/<script src[^>]*><\/script>/g,"").replace(/<link[^>]*>/,"");
+const vc=new VirtualConsole();vc.on("jsdomError",e=>fallos.push(e.message));
+const d=new JSDOM(h,{runScripts:"outside-only",url:"https://x.test/",virtualConsole:vc}),w=d.window;let rq=[];
+w.matchMedia=()=>({matches:false});w.requestAnimationFrame=f=>rq.push(f);
+const ctx=new Proxy({},{get:(o,k)=>k in o?o[k]:k==="createImageData"?(a,b)=>({data:new Uint8ClampedArray(a*b*4)}):()=>{},set:(o,k,v)=>(o[k]=v,true)});
+w.HTMLCanvasElement.prototype.getContext=()=>ctx;const P=JSON.parse(fs.readFileSync(D+"/progreso.json"));w.fetch=async()=>({ok:true,json:async()=>P});w.console=console;const cw=console.warn;console.warn=()=>{};
+const t0=Date.now();w.eval(fs.readFileSync(D+"/lib/three.min.js","utf8"));w.eval("THREE.WebGLRenderer=class{setPixelRatio(){}setSize(){}render(){}};");for(const f of["mundo","escena","sonido","juego"])w.eval(fs.readFileSync(`${D}/${f}.js`,"utf8"));console.log("arranque",Date.now()-t0,"ms");
+let ms=0;const pasa=s=>{for(let i=0;i<s*60;i++){ms+=1000/60;const q=rq;rq=[];q.forEach(f=>f(ms))}},tecla=(c,t="keydown",r=false)=>w.dispatchEvent(new w.KeyboardEvent(t,{code:c,repeat:r,bubbles:true,cancelable:true})),$=i=>w.document.getElementById(i),ok=(n,c)=>{console.log(c?"bien":"MAL",n);if(!c)fallos.push(n)},R=w.PRUEBA;
+pasa(.5);ok("empieza en el menú",R.en==="menu");$("jugar").click();ok("Jugar entra",R.en==="juego");
+let z=R.M.p.z,y=R.M.p.y;tecla("KeyW");pasa(1);ok("W avanza",z-R.M.p.z>15);tecla("KeyW","keyup");tecla("Space");pasa(1);ok("Espacio sube",R.M.p.y-y>10);tecla("Space","keyup");
+let a=R.M.p.yaw;tecla("KeyD");pasa(.5);tecla("KeyD","keyup");ok("D gira a la derecha",R.M.p.yaw<a-.3);tecla("KeyF");pasa(.3);ok("F dispara",R.M.balas.length>0);
+tecla("KeyP");ok("P pausa",R.en==="pausa");tecla("KeyP","keydown",true);ok("P mantenida no parpadea",R.en==="pausa");const q=R.M.t;pasa(1);ok("en pausa no pasa el tiempo",R.M.t===q);$("seguir").click();pasa(.5);ok("al seguir no quedan teclas",R.M.balas.length===0||R.M.balas.every(b=>b.t>.3));
+tecla("KeyW");w.dispatchEvent(new w.Event("blur"));ok("cambiar de ventana pausa",R.en==="pausa");$("seguir").click();tecla("KeyM");ok("M abre mapa",R.en==="mapa");tecla("KeyM");ok("M cierra mapa",R.en==="juego");
+tecla("KeyE");tecla("KeyE","keyup");pasa(.05);ok("E embiste",R.M.p.dash>0);
+const s=w.Mundo.SITIOS[0];Object.assign(R.M.p,{x:s.x,z:s.z,y:s.y+10,v:0,vy:0});pasa(.2);ok("la misión empieza sola",R.M.mis?.id==="puerto"&&$("aviso").style.visibility==="visible");for(const o of w.Mundo.aros){Object.assign(R.M.p,{x:o.x,y:o.y,z:o.z,v:0});pasa(.05)}ok("carrera ganada y guardada",R.M.sol.has("puerto")&&JSON.parse(w.localStorage.getItem("pio-isla")).sol[0]==="puerto");
+for(const s of w.Mundo.SITIOS)R.M.sol.add(s.id);R.M.espera=0;Object.assign(R.M.p,{x:0,z:0,y:200,v:0});pasa(.3);ok("sale Guayota",!!R.M.jefe);R.M.jefe.hp=0;R.M.jefe.muere=.1;pasa(.5);ok("pantalla final",R.en==="final"&&JSON.parse(w.localStorage.getItem("pio-isla")).fin);$("libre").click();pasa(1);ok("se sigue jugando",R.en==="juego");
+setTimeout(()=>{ok("roadmap a la vista",$("fases").children.length===P.fases.length);console.log("fallos:",fallos.length,fallos.slice(0,5));process.exit(fallos.length?1:0)},50);

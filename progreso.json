@@ -1,6 +1,6 @@
 {
- "version": 2,
- "ahora": "Levantando la isla en 3D: volcán, costa, bosque y pueblos",
+ "version": 3,
+ "ahora": "El revisor busca fallos en el mundo abierto y yo los arreglo",
  "fases": [
   {
    "n": "Modo arcade: 4 zonas, 8 mejoras y Guayota",
@@ -8,33 +8,38 @@
   },
   {
    "n": "Mundo abierto: la isla en 3D y el vuelo",
-   "e": "ahora"
+   "e": "hecho"
   },
   {
-   "n": "Mapa, pueblos y plumas escondidas",
-   "e": "luego"
+   "n": "Mapa, pueblos y 50 plumas escondidas",
+   "e": "hecho"
   },
   {
    "n": "Cinco misiones, en el orden que quieras",
-   "e": "luego"
+   "e": "hecho"
   },
   {
    "n": "Guayota sale del volcán",
-   "e": "luego"
+   "e": "hecho"
   },
   {
    "n": "Sonido y móvil",
-   "e": "luego"
+   "e": "hecho"
   },
   {
    "n": "Revisión completa y arreglos",
+   "e": "ahora"
+  },
+  {
+   "n": "Lo que tú digas después de probarlo",
    "e": "luego"
   }
  ],
- "revisor": "Está revisando el modo arcade",
+ "revisor": "Encontró 11 fallos en el arcade: 7 arreglados. Ahora revisa el mundo abierto",
  "diario": [
-  "Cambio de plan: ahora es un mundo abierto",
-  "Arcade terminado: cueva, tormenta, espacio y jefe final",
-  "Primera versión jugable"
+  "¡Mundo abierto en línea! Isla, misiones, mapa y jefe",
+  "Un robot se ha pasado el juego entero dos veces",
+  "Cambio de plan: de arcade a mundo abierto",
+  "Arcade terminado: cueva, tormenta, espacio y jefe final"
  ]
 }

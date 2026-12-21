@@ -28,7 +28,7 @@ const MEJORAS=[
 const JEFE={hp:330,r:78};
 function nuevo(seed=Date.now()){
   return{t:0,modo:"juego",zona:0,tz:0,sp:1,seed:seed>>>0||1,pts:0,combo:0,comboT:0,luz:0,ev:[],mej:{},opc:[],jefe:null,
-    p:{x:180,y:270,vx:0,vy:0,vida:5,max:5,inv:1.5,cd:0,dash:0,dashCd:0,dx:1,dy:0},
+    p:{x:180,y:270,vx:0,vy:0,vida:5,max:5,inv:1.5,cd:0,dash:0,dashCd:0,quiere:0,dx:1,dy:0},
     balas:[],malas:[],enem:[],luces:[]};
 }
 function rnd(G){G.seed=(G.seed*1664525+1013904223)>>>0;return G.seed/4294967296}
@@ -45,13 +45,13 @@ function duele(G){const p=G.p;if(p.inv>0||p.dash>0||G.modo!=="juego")return;p.vi
 function dispara(G){const p=G.p,m=G.mej,n=1+(m.triple||0),d=1+(m.fuerza||0)*.6;
   for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.13;G.balas.push({x:p.x+26,y:p.y+2,vx:Math.cos(a)*720,vy:Math.sin(a)*720,d})}
   p.cd=.17*Math.pow(.8,m.rapido||0);G.ev.push({k:"pio"})}
-function aparece(G,Z){const t=Z.t[Math.floor(rnd(G)*Z.t.length)],y=60+rnd(G)*(H-120);
+function aparece(G,Z){const t=G.zona===0&&G.tz>12&&!G.enem.some(e=>e.tipo==="ojo")&&rnd(G)<.12?"ojo":Z.t[Math.floor(rnd(G)*Z.t.length)],y=60+rnd(G)*(H-120);
   if(t==="perro"){const n=2+Math.floor(rnd(G)*3);for(let i=0;i<n;i++)crea(G,"perro",W+40+i*62,y,{f:-i*.6})}
   else crea(G,t,W+40,y)}
 function mueveEnem(G,e,dt){const p=G.p;e.t+=dt;e.golpe=Math.max(0,e.golpe-dt);const k=1+G.zona*.12;
   switch(e.tipo){
     case"perro":e.x-=165*k*dt;e.y=e.y0+Math.sin(e.t*2.6+e.f)*62;break;
-    case"roca":e.x-=95*k*dt;e.y+=Math.sin(e.f)*22*dt;break;
+    case"roca":e.x-=95*k*dt;e.y=Math.max(40,Math.min(H-40,e.y+Math.sin(e.f)*22*dt));break;
     case"piedra":e.x+=e.vx*dt;e.y+=e.vy*dt;break;
     case"murci":if(e.t<1.1){e.x-=130*dt;e.y=e.y0+Math.sin(e.t*9)*12}else{if(!e.va){e.va=1;const a=Math.atan2(p.y-e.y,p.x-e.x);e.vx=Math.cos(a)*400*k;e.vy=Math.sin(a)*400*k;G.ev.push({k:"chillido"})}e.x+=e.vx*dt;e.y+=e.vy*dt}break;
     case"ojo":e.x+=(e.x>700?-150:-24)*dt;e.y=e.y0+Math.sin(e.t*1.3+e.f)*46;e.cd-=dt;if(e.cd<0&&e.x<W&&e.x>p.x+60){e.cd=1.9/k;mala(G,e.x-20,e.y,Math.atan2(p.y-e.y,p.x-e.x),235*k);G.ev.push({k:"fuego"})}break;
@@ -63,7 +63,7 @@ function paso(G,inp,dt){
   // Pío
   let ix=inp.x||0,iy=inp.y||0;const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   p.inv=Math.max(0,p.inv-dt);p.dashCd=Math.max(0,p.dashCd-dt);
-  if(inp.dash&&p.dashCd<=0){p.dash=.2;p.dashCd=.95*Math.pow(.75,m.pluma||0);p.dx=l>.1?ix/(Math.min(1,l)):1;p.dy=l>.1?iy/(Math.min(1,l)):0;G.ev.push({k:"dash",x:p.x,y:p.y})}
+  if(inp.dash)p.quiere=.2;p.quiere-=dt;if(p.quiere>0&&p.dashCd<=0){p.quiere=0;p.dash=.2;p.dashCd=.95*Math.pow(.75,m.pluma||0);p.dx=l>.1?ix/(Math.min(1,l)):1;p.dy=l>.1?iy/(Math.min(1,l)):0;G.ev.push({k:"dash",x:p.x,y:p.y})}
   if(p.dash>0){p.dash-=dt;p.vx=p.dx*900;p.vy=p.dy*900;if(p.dash<=0){p.vx*=.3;p.vy*=.3;p.inv=Math.max(p.inv,.12)}}
   else{const s=1-Math.exp(-14*dt);p.vx+=(ix*340-p.vx)*s;p.vy+=(iy*340-p.vy)*s}
   p.x=Math.max(30,Math.min(W-40,p.x+p.vx*dt));p.y=Math.max(30,Math.min(H-34,p.y+p.vy*dt));

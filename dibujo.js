@@ -53,7 +53,7 @@ function eventos(ev,quieto){for(const e of ev){
   if(e.k==="roce")textos.push({x:e.x,y:e.y-26,s:"¡Por los pelos!",t:0});if(e.k==="vida")textos.push({x:e.x,y:e.y-26,s:"+1 vida",t:0});
   if(!quieto){if(e.k==="boom")sacude=Math.max(sacude,e.r/7);if(e.k==="ay")sacude=12}}}
 function pinta(x,G,t,dt){const z=Math.min(G.zona,PAL.length-1),F=fondo(z);x.setTransform(1,0,0,1,0,0);x.save();
-  if(sacude>.2){x.translate((Math.random()-.5)*sacude,(Math.random()-.5)*sacude);sacude*=Math.exp(-9*dt)}
+  if(dt>0&&sacude>.2){x.translate((Math.random()-.5)*sacude,(Math.random()-.5)*sacude);sacude*=Math.exp(-9*dt)}
   x.drawImage(F[0],0,0);
   if(raiz.solRobado!==false){const s=Math.min(1,G.luz/200);x.save();x.translate(760,110);luzEn(x,0,0,70+70*s,"#ffb02e",.25+s*.6);x.fillStyle="#140a22";x.beginPath();x.arc(0,0,38,0,7);x.fill();x.strokeStyle="#ffcf5a";x.lineWidth=4;x.beginPath();x.arc(0,0,38,-1.57,-1.57+6.283*s);x.stroke();x.restore()}
   for(let i=1;i<4;i++){const o=(t*[14,42,120][i-1])%(W*2);x.drawImage(F[i],-o,0);if(o>W)x.drawImage(F[i],W*2-o,0)}

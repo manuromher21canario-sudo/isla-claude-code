@@ -1,9 +1,10 @@
 // JUEGO: une teclado, pantalla, sonido y roadmap.
 {
-const VERSION=2;
+const VERSION=3;
 const $=i=>document.getElementById(i),N=Nucleo,ctx=$("c").getContext("2d"),quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
 let G=N.nuevo(5),en="menu",t=0,ant=0,acum=0,rec=0,son=true;const tec={},dedo={id:null,x:0,y:0};
 try{rec=+localStorage.getItem("pio-record")||0;son=localStorage.getItem("pio-sonido")!=="no"}catch{}
+G.p.inv=0;
 const guarda=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const capa=n=>{en=n;for(const c of["menu","pausa","mejora","final"])$(c).classList.toggle("on",c===n);$("tDash").classList.toggle("on",n==="juego");const b=document.querySelector(`#${n} button`);if(b&&n!=="juego"&&n!=="mejora")b.focus({preventScroll:true})};
 function empieza(){G=N.nuevo();Sonido.enciende(son);Sonido.musica(0);suelta();acum=0;capa("juego");document.activeElement?.blur?.()}
@@ -23,14 +24,14 @@ function cambia(){if(G.modo==="juego"||en!=="juego")return;
 function bucle(ms){const dt=Math.min(.05,(ms-ant)/1000||0);ant=ms;if(en!=="pausa")t+=dt;
   if(en==="juego"){acum+=dt;const i=entrada();let n=0;while(acum>=1/60&&n++<4){N.paso(G,i,1/60);i.dash=false;acum-=1/60}if(!n&&i.dash)tec.dash=true;Dibujo.eventos(G.ev,quieto);for(const e of G.ev)Sonido.toca(e.k);G.ev.length=0;hud();cambia()}
   Dibujo.pinta(ctx,G,t,en==="pausa"?0:dt);requestAnimationFrame(bucle)}
-addEventListener("keydown",e=>{if(en==="juego"&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
-  if(e.code==="KeyP"||e.code==="Escape"){if(en==="juego")capa("pausa");else if(en==="pausa"){suelta();capa("juego")}return}
+addEventListener("keydown",e=>{if(e.repeat&&en!=="juego"&&/^(Arrow|Space)/.test(e.code)){e.preventDefault();return}if(en==="juego"&&["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code))e.preventDefault();
+  if(e.code==="KeyP"||e.code==="Escape"){if(e.repeat)return;if(en==="juego")capa("pausa");else if(en==="pausa"){suelta();capa("juego")}return}
   if(en==="mejora"&&/^Digit[123]$/.test(e.code)){$("cartas").children[+e.code[5]-1]?.click();return}
   if(!e.repeat&&(e.code.startsWith("Shift")||e.code==="KeyK"))tec.dash=true;tec[e.code]=true});
 addEventListener("keyup",e=>{tec[e.code]=false});
 addEventListener("blur",()=>{suelta();if(en==="juego")capa("pausa")});document.addEventListener("visibilitychange",()=>{if(document.hidden&&en==="juego")capa("pausa")});
 const mide=e=>{const r=$("c").getBoundingClientRect();dedo.x=(e.clientX-r.left)/r.width*960+(e.pointerType==="touch"?70:0);dedo.y=(e.clientY-r.top)/r.height*540};
-$("c").addEventListener("pointerdown",e=>{if(en!=="juego"||dedo.id!==null)return;if(e.pointerType==="touch")$("caja").classList.add("tactil");dedo.id=e.pointerId;mide(e);try{$("c").setPointerCapture(e.pointerId)}catch{}});
+$("c").addEventListener("pointerdown",e=>{if(e.button)return;if(en!=="juego"||dedo.id!==null)return;if(e.pointerType==="touch")$("caja").classList.add("tactil");dedo.id=e.pointerId;mide(e);try{$("c").setPointerCapture(e.pointerId)}catch{}});
 $("c").addEventListener("pointermove",e=>{if(e.pointerId===dedo.id)mide(e)});
 for(const n of["pointerup","pointercancel"])$("c").addEventListener(n,e=>{if(e.pointerId===dedo.id)dedo.id=null});
 $("tDash").addEventListener("pointerdown",e=>{e.preventDefault();tec.dash=true});
