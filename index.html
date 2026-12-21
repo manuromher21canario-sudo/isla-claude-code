@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La isla de Claude Code</title>
+<meta name="claude:search" content="Mapa de aventura con forma de isla volcánica para seguir un curso de Claude Code. Un canario salta por seis paradas; cada una tiene un reto rápido, un truco y una misión real. Se ganan estrellas con los retos y banderas con las misiones terminadas. También: roadmap, hoja de ruta, juego de progreso.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sea:#0b7f93;--deep:#075566;--ink:#23160f;--paper:#fff6dc;--lava:#d63a16;--sun:#ffd02e;--sand:#f3cf86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:100vh;max-width:1400px;margin:auto}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;line-height:1.05;margin:0}
+.map{position:relative;background:var(--sea)}
+.map svg{display:block;width:100%;height:100vh;position:sticky;top:0}
+.hud{position:absolute;inset:16px 16px auto;display:flex;justify-content:space-between;gap:12px;align-items:start;pointer-events:none}
+h1{font-size:clamp(26px,3.4vw,42px);color:#3a1408;max-width:7em}
+.score{background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+.score b{color:var(--sun);font-size:19px}
+.stop{cursor:pointer;outline:none}
+.stop:focus-visible .ring{stroke:#fff;stroke-width:9}
+.panel{background:var(--paper);padding:clamp(20px,3vw,40px) max(16px,3vw);display:flex;flex-direction:column;gap:18px}
+h2{font-size:clamp(28px,3vw,38px)}
+.where{margin:0 0 4px;font-weight:800;color:#a32a0c}
+p{margin:0;max-width:62ch}
+h3{font-size:21px;margin-bottom:8px}
+.quiz{background:var(--sand);border-radius:20px;padding:18px}
+.quiz button{display:block;width:100%;text-align:left;margin-top:10px;min-height:48px;padding:11px 16px;border:0;border-radius:12px;background:#fffdf5;color:var(--ink);font:700 16px/1.35 Nunito,sans-serif;cursor:pointer;box-shadow:0 3px 0 #c99b45}
+.quiz button:hover{background:#fff}.quiz button:active{transform:translateY(2px);box-shadow:0 1px 0 #c99b45}
+.quiz button.ok{background:#0b7f93;color:#fff;box-shadow:0 3px 0 #075566}
+.quiz button.no{background:#e9d3b0;color:#6d4a2c;text-decoration:line-through}
+.say{margin-top:12px;font-weight:700}
+button:focus-visible,a:focus-visible{outline:3px solid var(--lava);outline-offset:3px}
+a{color:#8f260b;font-weight:800}
+.nav{display:flex;gap:12px;margin-top:auto}
+.nav button{flex:1;min-height:50px;border:0;border-radius:14px;font:800 17px Nunito,sans-serif;cursor:pointer;background:var(--lava);color:#fff}
+.nav button:first-child{background:var(--ink)}
+.nav button:disabled{opacity:.3;cursor:default}
+.log{background:var(--ink);color:#fff3cf;margin:0 calc(-1*max(16px,3vw)) calc(-1*clamp(20px,3vw,40px));padding:18px max(16px,3vw)}
+.log strong{color:var(--sun)}
+.spark{animation:up 1.6s ease-out both}
+@keyframes up{from{transform:translate(0,0);opacity:1}to{transform:translate(var(--x),var(--y));opacity:0}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr)}.map svg{height:auto;position:static}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<main>
+<section class="map" aria-label="Mapa de la isla">
+<svg viewBox="0 0 720 800" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ffe3a0"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fb0b5"/><stop offset="1" stop-color="#0b7f93"/></linearGradient>
+<linearGradient id="vol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9592c"/><stop offset="1" stop-color="#8c3018"/></linearGradient>
+<clipPath id="cv"><path d="M50 610C190 560 290 330 352 232Q410 250 470 232C520 330 600 540 700 610Z"/></clipPath>
+</defs>
+<rect width="720" height="380" fill="url(#sky)"/>
+<circle cx="560" cy="150" r="58" fill="#fff4c4"/>
+<rect y="370" width="720" height="430" fill="url(#sea)"/>
+<g fill="#d98a5b"><path d="M-20 372C30 350 60 268 110 262S190 350 225 372Z"/><path d="M560 372C590 350 625 286 660 280S730 340 760 372Z"/></g>
+<g fill="#fff8e2"><path d="M20 300q4-28 36-24q14-30 48-18q30-16 48 12q36-2 40 30q-86 14-172 0Z"/><path d="M548 316q4-26 32-22q14-28 46-16q28-14 44 12q36-2 40 26q-80 14-162 0Z"/></g>
+<g font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="25" fill="#5a2410" text-anchor="middle"><text x="108" y="299">Nivel 2</text><text x="630" y="315">Nivel 3</text></g>
+<g stroke="#8fdcd8" stroke-width="5" stroke-linecap="round" opacity=".7"><path d="M20 440h50M640 470h54M30 560h30M664 590h40M40 772h70M560 780h90"/></g>
+<path d="M10 640C40 570 180 540 360 540S690 560 712 640S600 762 370 762S-20 730 10 640Z" fill="#f7dc9d"/>
+<path d="M46 628C80 570 200 548 360 548S660 566 684 622S560 700 380 700S20 690 46 628Z" fill="#8a9a3b"/>
+<path d="M50 610C190 560 290 330 352 232Q410 250 470 232C520 330 600 540 700 610Q380 690 50 610Z" fill="url(#vol)"/>
+<g clip-path="url(#cv)"><path d="M470 232C450 340 520 470 500 700H720V232Z" fill="#6f2413" opacity=".55"/><path d="M352 232Q372 300 350 330Q392 306 400 356Q420 300 446 326Q440 270 470 232Z" fill="#ff7a2b"/></g>
+<ellipse cx="411" cy="234" rx="60" ry="13" fill="#4a150a"/><ellipse cx="411" cy="237" rx="42" ry="7" fill="#ffb02e"/>
+<g id="smoke" fill="#fff1cf" opacity=".85"><circle cx="410" cy="196" r="20"/><circle cx="432" cy="166" r="27"/><circle cx="408" cy="134" r="20"/></g>
+<g id="palms"></g>
+<g transform="translate(40 596)"><path d="M0 44V12L32-10 64 12V44Z" fill="#fff"/><path d="M-6 14 32-14 70 14 62 20 32-2 2 20Z" fill="#d63a16"/><rect x="24" y="22" width="16" height="22" fill="#0b7f93"/><rect x="46" y="20" width="11" height="11" fill="#ffd02e"/></g>
+<path id="road" fill="none" stroke="#3a1408" stroke-opacity=".35" stroke-width="22" stroke-linecap="round"/>
+<path id="road2" fill="none" stroke="#fff1c9" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 19"/>
+<g id="stops"></g>
+<g id="fx"></g>
+<g id="bird" style="pointer-events:none"><ellipse id="shade" cx="0" cy="0" rx="22" ry="6" fill="#23160f" opacity=".35"/>
+<g id="body"><path d="M-22-26L-46-16-26-10Z" fill="#c98a00"/><path d="M-26-24C-26-50-6-54 2-50C6-72 38-70 38-48C40-20 26-4 2-4S-26-12-26-24Z" fill="#ffd02e"/><path d="M-26-24C-24-8 0-4 12-5C28-6 38-24 38-44C30-20 0-12-26-24Z" fill="#eda900"/><path d="M-14-30Q4-38 10-22Q-4-10-20-18Z" fill="#c98a00"/><path d="M36-52L54-45 36-39Z" fill="#e8590c"/><circle cx="24" cy="-51" r="5" fill="#23160f"/><circle cx="26" cy="-53" r="1.8" fill="#fff"/><path d="M-4-5V2M10-5V2" stroke="#e8590c" stroke-width="4" stroke-linecap="round"/></g></g>
+</svg>
+<div class="hud"><h1>La isla de Claude Code</h1><div class="score" aria-live="polite">Estrellas <b id="nst">0</b>/6<br>Banderas <b id="nfl">0</b>/6</div></div>
+</section>
+<section class="panel">
+<div><p class="where" id="where"></p><h2 id="name"></h2></div>
+<p id="what"></p>
+<div class="quiz"><h3 id="q"></h3><div id="opts"></div><p class="say" id="say" role="status"></p></div>
+<div><h3>Misión real, para ganar la bandera</h3><p id="mission"></p><p style="margin-top:8px"><a id="link" target="_blank" rel="noopener">Leer la lección (en inglés)</a></p></div>
+<div class="nav"><button id="prev">Atrás</button><button id="next">Siguiente parada</button></div>
+<div class="log"><strong>Parte de Claude, <span id="fecha"></span>.</strong> <span id="parte"></span></div>
+</section>
+</main>
+<script>
+/* CLAUDE ACTUALIZA SOLO ESTO: hechas = números de misiones terminadas (1 a 6) */
+const PROGRESO={hechas:[],fecha:"21 de diciembre",parte:"Pío acaba de llegar a la playa. Hoy no hay que estudiar: juega los retos rápidos y consigue estrellas. Cuando hagas una misión real, cuéntamelo y planto la bandera."};
+</script>
+<script>
+{
+const S=[
+{x:150,y:668,lugar:"Playa de la panadería",n:"Que te lo demuestre",
+w:"Claude puede equivocarse sonando muy seguro. La primera habilidad es pedirle la prueba.",
+q:"Claude te dice: «La ferretería abre los sábados». ¿Qué haces?",
+o:["Le pregunto «¿seguro?» y, si dice que sí, lo pongo","Le pido que me enseñe de dónde lo saca y lo miro yo","Lo pongo: suena normal"],c:1,
+why:"Un «¿seguro?» solo te da otra frase. La fuente la puedes comprobar tú.",
+m:"Pide a Claude un cambio pequeño en tu app y que te demuestre delante de ti que funciona."},
+{x:345,y:690,cx:250,cy:720,lugar:"Palmeral",n:"El encargo claro",
+w:"Un buen encargo dice qué quieres, para qué y cómo.",
+q:"¿Con cuál de estos acertará Claude a la primera?",
+o:["«Haz algo chulo para una barbería»","«Hazme la mejor web del mundo, muy profesional y moderna»","«Web de una página para una barbería: horario, precios y botón de llamar»"],c:2,
+why:"«Moderna» y «mejor» no dicen nada concreto. Horario, precios y botón, sí.",
+m:"Escribe un encargo de tres líneas para algo de tu empresa: qué, para qué y cómo."},
+{x:560,y:618,cx:490,cy:690,lugar:"Falda del volcán",n:"Cazar datos falsos",
+w:"Un teléfono mal puesto le hace perder clientes a un negocio. Hay que cazarlo antes de publicar.",
+q:"La web de un cliente está lista. ¿Qué compruebas antes de publicarla?",
+o:["Horario, teléfono, dirección y precios, uno a uno","Solo lo que me suene raro","Que quede bonita en el móvil"],c:0,
+why:"Los fallos peores son los que suenan bien. Lo que el cliente va a usar se comprueba entero.",
+m:"Comprueba el horario, el teléfono y la dirección de la web de tu cliente con una fuente de verdad."},
+{x:405,y:530,cx:520,cy:540,lugar:"Cueva de lava",n:"Volver atrás",
+w:"Discutir con Claude llena la conversación de errores. A veces es mejor rebobinar.",
+q:"Claude se ha liado dos veces con lo mismo. ¿Cuál es la mejor jugada?",
+o:["Escribirle en mayúsculas que está mal","Pulsar Esc dos veces, volver atrás y pedirlo mejor","Seguir corrigiendo hasta que salga"],c:1,
+why:"Al volver atrás, los intentos malos desaparecen de la conversación y Claude piensa más limpio.",
+m:"La próxima vez que Claude se equivoque, vuelve atrás con Esc dos veces. Y usa /clear al cambiar de tema."},
+{x:275,y:452,cx:310,cy:530,lugar:"Mirador",n:"Entregar bien",
+w:"Terminar no es que Claude diga «listo». Es poder enseñar que funciona.",
+q:"¿Cuándo está terminado un encargo?",
+o:["Cuando Claude escribe «¡Listo!»","Cuando ya no se me ocurre nada más que añadir","Cuando lo he probado y puedo decir qué funciona y qué falta"],c:2,
+why:"Decir también lo que falta da más confianza que prometer que todo es perfecto.",
+m:"Entrega un trozo de la web de tu cliente: enséñalo funcionando y escribe qué queda pendiente."},
+{x:395,y:345,cx:270,cy:370,lugar:"Boca del volcán",n:"El reto final",
+w:"Aquí se junta todo: encargo claro, comprobar, corregir y entregar.",
+q:"Un cliente te pide cambiar el horario de su web. ¿Qué orden sigues?",
+o:["Encargo claro, mirar el cambio, comprobarlo en la web, avisar al cliente","Avisar al cliente, encargarlo y comprobarlo mañana","Encargarlo, publicar y esperar a ver si se queja"],c:0,
+why:"El cliente se entera cuando ya está comprobado, nunca antes.",
+m:"Haz el proyecto final del nivel 1. Después decidimos juntos si navegamos al nivel 2."}];
+const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const done=new Set(PROGRESO.hechas);let stars=new Set(),cur=0,anim=0;
+try{stars=new Set(JSON.parse(localStorage.getItem("isla-estrellas")||"[]").filter(i=>i>=0&&i<6))}catch{}
+cur=Math.min(5,Math.max(0,S.findIndex((_,i)=>!done.has(i+1))));if(done.size===6)cur=5;
+const d="M"+S.map((s,i)=>i?`Q${s.cx} ${s.cy} ${s.x} ${s.y}`:`${s.x} ${s.y}`).join(" ");
+$("road").setAttribute("d",d);$("road2").setAttribute("d",d);
+$("palms").innerHTML=[[220,640,1],[270,618,.8],[610,690,1],[655,655,.8]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 0Q8-26 2-52" stroke="#6b3a17" stroke-width="7" fill="none"/><path d="M2-52Q-26-68-36-42Q-16-54 2-52Q-14-80-30-76Q-4-82 2-52Q10-82 32-74Q14-70 2-52Q28-68 40-40Q20-54 2-52Z" fill="#2f6b2b"/></g>`).join("");
+const at=(p)=>{const i=Math.min(4,Math.floor(p)),t=p-i,a=S[i],b=S[i+1],u=1-t;return[u*u*a.x+2*u*t*b.cx+t*t*b.x,u*u*a.y+2*u*t*b.cy+t*t*b.y]};
+let pos=cur;
+function place(p,h=0){const[x,y]=at(p);$("bird").setAttribute("transform",`translate(${x} ${y-24})`);$("body").setAttribute("transform",`translate(0 ${-h})`)}
+function go(to){cancelAnimationFrame(anim);if(calm){pos=to;place(pos);return}
+const from=pos,n=Math.abs(to-from),T=Math.max(1,650*n);if(!n){place(pos);return}let t0;
+const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/T);pos=from+(to-from)*k;place(pos,Math.abs(Math.sin(k*n*Math.PI*3))*24);if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+const starPath="M0-13 4-4 13-4 6 2 9 12 0 6-9 12-6 2-13-4-4-4Z";
+function drawStops(){$("stops").innerHTML=S.map((s,i)=>`<g class="stop" data-i="${i}" tabindex="0" role="button" aria-label="Parada ${i+1}: ${s.n}${stars.has(i)?", estrella conseguida":""}${done.has(i+1)?", misión hecha":""}" transform="translate(${s.x} ${s.y})"><circle r="46" fill="transparent"/><ellipse cy="7" rx="32" ry="27" fill="#23160f" opacity=".4"/><circle class="ring" r="29" fill="${done.has(i+1)?"#0b7f93":i===cur?"#d63a16":"#fff6dc"}" stroke="#23160f" stroke-width="5"/><text y="10" text-anchor="middle" font-family="Baloo 2,Nunito,sans-serif" font-weight="800" font-size="30" fill="${done.has(i+1)||i===cur?"#fff":"#23160f"}">${i+1}</text>${stars.has(i)?`<path d="${starPath}" transform="translate(31 20) scale(1.35)" fill="#ffd02e" stroke="#23160f" stroke-width="3" stroke-linejoin="round"/>`:""}${done.has(i+1)?`<path d="M-30-8V-66" stroke="#23160f" stroke-width="5"/><path d="M-30-66L6-54-30-42Z" fill="#ffd02e" stroke="#23160f" stroke-width="3"/>`:""}</g>`).join("");
+$("nst").textContent=stars.size;$("nfl").textContent=done.size}
+function boom(x,y,n){if(calm)return;const c=["#ffd02e","#ff7a2b","#fff","#d63a16"];$("fx").innerHTML=Array.from({length:n},(_,i)=>{const a=Math.PI*(1+(i+.5)/n),r=90+(i*53)%130;return`<g transform="translate(${x} ${y})"><circle class="spark" r="${5+i%5}" fill="${c[i%4]}" style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px;animation-delay:${(i%6)*50}ms"/></g>`}).join("")}
+function show(){const s=S[cur];$("where").textContent=`Parada ${cur+1} de 6 · ${s.lugar}`;$("name").textContent=s.n;$("what").textContent=s.w;$("q").textContent=s.q;$("mission").textContent=(done.has(cur+1)?"Hecha. ":"")+s.m;$("link").href=`https://questerm.com/learn/b-${["1","2","6","4","5","capstone"][cur]}/`;
+const won=stars.has(cur);$("opts").replaceChildren(...s.o.map((t,i)=>{const b=document.createElement("button");b.id="o"+i;b.textContent=t;if(won&&i===s.c)b.className="ok";b.onclick=()=>pick(i,b);return b}));
+$("say").textContent=won?"Estrella conseguida. "+s.why:"";$("prev").disabled=cur===0;$("next").disabled=cur===5}
+function pick(i,b){const s=S[cur];if(i!==s.c){b.className="no";$("say").textContent="Esa no. Prueba otra, no pierdes nada.";return}
+const first=!stars.has(cur);stars.add(cur);try{localStorage.setItem("isla-estrellas",JSON.stringify([...stars]))}catch{}
+drawStops();show();$("o"+i).focus({preventScroll:true});
+if(first){if(stars.size===6){boom(411,232,48);$("say").textContent="¡Las 6 estrellas! El volcán ha despertado. "+s.why}else boom(s.x,s.y-30,16)}}
+function sel(i){cur=i;drawStops();show();go(i)}
+$("stops").onclick=e=>{const g=e.target.closest(".stop");if(g)sel(+g.dataset.i)};
+$("stops").onkeydown=e=>{const g=e.target.closest(".stop");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel(+g.dataset.i);document.querySelector(`.stop[data-i="${cur}"]`).focus()}};
+$("prev").onclick=()=>sel(cur-1);$("next").onclick=()=>sel(cur+1);
+$("fecha").textContent=PROGRESO.fecha;$("parte").textContent=PROGRESO.parte;
+drawStops();show();place(pos);
+}
+</script></body></html>
