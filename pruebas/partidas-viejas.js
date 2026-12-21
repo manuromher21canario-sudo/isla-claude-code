@@ -1,0 +1,5 @@
+// La partida antigua se conserva y una estropeada no rompe el juego. Uso: node pruebas/partidas-viejas.js
+const fs=require("fs"),D=__dirname+"/../",t=fs.readFileSync(D+"juego.js","utf8");require(D+"mundo.js");globalThis.Escena={TRAJES:[{id:"pio"},{id:"rey"}]};const a=t.indexOf("const num="),b=t.indexOf("let D=lista"),lista=eval(`(()=>{const W=Mundo;${t.slice(a,b)};return lista})()`);let mal=0;const ok=(n,c)=>{console.log(c?"bien":"MAL",n);if(!c)mal++};
+const v=lista({sol:["puerto","bosque","malpais","faro","cumbre"],plu:[1,2,3],fin:true});ok("partida antigua: isla completada, plumas y 630 monedas",v.isl["0"].fin&&v.isl["0"].plu.length===3&&v.mon===630);
+for(const g of[null,5,"x",[],{v:2},{v:2,mon:"NaN",mej:{vuelo:99,vida:-3},isl:{0:{sol:7,plu:["a",900]}},trajes:"rey",traje:"zz",rec:{0:"x"}},{sol:3,plu:{}}]){const q=lista(g),M=Mundo.nuevo({...q.isl["0"],mej:q.mej});Mundo.paso(M,{},1/60);ok("no rompe: "+JSON.stringify(g),Number.isFinite(q.mon)&&(q.mej.vuelo|0)<=3&&(q.mej.vida|0)>=0&&q.traje==="pio"&&M.p.vida>=5)}
+process.exit(mal?1:0);

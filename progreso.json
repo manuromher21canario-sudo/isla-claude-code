@@ -1,6 +1,6 @@
 {
- "version": 7,
- "ahora": "Esperando a que lo pruebes con tu mando y me digas qué cambiar",
+ "version": 8,
+ "ahora": "El revisor lo prueba y yo arreglo lo que encuentre",
  "fases": [
   {
    "n": "Mundo abierto: la isla en 3D y el vuelo",
@@ -27,12 +27,35 @@
    "e": "hecho"
   },
   {
-   "n": "Lo que tú pidas después de probarlo",
+   "n": "Segunda isla: San Borondón, con 5 misiones nuevas",
+   "e": "hecho"
+  },
+  {
+   "n": "Un jefe nuevo: la isla era una ballena",
+   "e": "hecho"
+  },
+  {
+   "n": "Monedas, tienda, trajes y grito de sol",
+   "e": "hecho"
+  },
+  {
+   "n": "Modo difícil y contrarreloj",
+   "e": "hecho"
+  },
+  {
+   "n": "Revisión de todo lo nuevo",
    "e": "ahora"
+  },
+  {
+   "n": "Tercera isla",
+   "e": "luego"
   }
  ],
- "revisor": "Encontró 11 fallos y 4 detalles, casi todos del mando. Están todos corregidos.",
+ "revisor": "Empieza ahora con San Borondón y la tienda",
  "diario": [
+  "¡Ha aparecido San Borondón, la isla fantasma!",
+  "Tienda con 6 mejoras y 6 trajes",
+  "Tu partida anterior se conserva y te da monedas por lo que ya hiciste",
   "Mando: menús que ya no saltan solos y controles en la pausa",
   "Vuelve Pío, y ahora con mando",
   "Incremental de agujeros negros: guardado como juego aparte",
